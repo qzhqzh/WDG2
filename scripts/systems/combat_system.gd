@@ -67,6 +67,53 @@ func _perform_attack(building: Node2D, target: Node2D) -> void:
 	var damage: int = building.attack_damage
 	apply_damage(target, damage, building)
 
+	# Apply tech effects after the attack
+	_apply_tech_effects(building, target)
+
+
+func _apply_tech_effects(building: Node2D, target: Node2D) -> void:
+	# Double Shot: 25% chance to fire a second attack
+	if RogueChoiceSystem.is_tech_unlocked("double_shot"):
+		if randf() < 0.25:
+			var second_target := _find_best_target(building)
+			if second_target != null:
+				apply_damage(second_target, building.attack_damage, building)
+
+	# Poison Arrows: +2 extra immediate damage (simplified DoT)
+	if RogueChoiceSystem.is_tech_unlocked("poison_arrows"):
+		if target != null and is_instance_valid(target) and target.get("is_alive") != false:
+			apply_damage(target, 2, building)
+
+	# Splash Damage: StoneThrower deals 50% damage to nearby enemies
+	if RogueChoiceSystem.is_tech_unlocked("splash_damage"):
+		var building_id: String = building.get("building_id") if building.get("building_id") != null else ""
+		if building_id == "StoneThrower":
+			_apply_splash_damage(building, target)
+
+	# Trap Slow: HunterTrap applies slow effect to target
+	if RogueChoiceSystem.is_tech_unlocked("trap_slow"):
+		var building_id: String = building.get("building_id") if building.get("building_id") != null else ""
+		if building_id == "HunterTrap":
+			if target != null and is_instance_valid(target) and target.get("is_alive") != false:
+				if target.has_method("apply_slow"):
+					target.apply_slow(0.5, 3.0)
+
+
+func _apply_splash_damage(building: Node2D, primary_target: Node2D) -> void:
+	var splash_range: float = 1.5 * GridMapSystem.cell_size
+	var splash_damage: int = int(building.attack_damage * 0.5)
+	if primary_target == null or not is_instance_valid(primary_target):
+		return
+	var nearby_enemies := EnemySystem.get_enemies_in_range(primary_target.global_position, splash_range)
+	for enemy in nearby_enemies:
+		if enemy == primary_target:
+			continue
+		if enemy == null or not is_instance_valid(enemy):
+			continue
+		if enemy.get("is_alive") == false:
+			continue
+		apply_damage(enemy, splash_damage, building)
+
 
 func apply_damage(target: Node2D, damage: int, source: Node2D = null) -> void:
 	if target == null or not is_instance_valid(target):
@@ -86,8 +133,8 @@ func apply_damage(target: Node2D, damage: int, source: Node2D = null) -> void:
 	damage_dealt.emit(source, target, effective_damage)
 
 	# Emit building kill credit signal if enemy died from this hit
-	var health: int = target.get("health") if target.get("health") != null else 0
-	if health <= 0 and source != null:
+	# Re-check is_alive after take_damage since die() may have been called
+	if target.get("is_alive") == false and source != null:
 		enemy_killed_by_building.emit(source, target)
 
 

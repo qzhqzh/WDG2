@@ -66,7 +66,6 @@ func _on_start_wave_pressed() -> void:
 			game_world.start_next_wave()
 		else:
 			GameFlow.start_wave()
-			WaveSystem.start_wave()
 
 
 func _update_button_states() -> void:

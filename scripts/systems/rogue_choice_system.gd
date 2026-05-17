@@ -169,19 +169,7 @@ func _apply_special_ability(effects: Dictionary) -> void:
 
 
 func _upgrade_all_buildings(stat: String, value) -> void:
-	for building in BuildingSystem.active_buildings:
-		if building == null or not is_instance_valid(building):
-			continue
-		match stat:
-			"attack_damage":
-				building.attack_damage += value
-			"attack_range":
-				building.attack_range += value
-			"attack_speed":
-				building.attack_speed += value
-			"health":
-				building.max_health += value
-				building.health += value
+	BuildingSystem.add_stat_bonus(stat, value)
 
 
 func _upgrade_core(stat: String, value) -> void:

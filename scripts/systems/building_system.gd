@@ -17,6 +17,7 @@ enum BuildingType {
 var active_buildings: Array[Node2D] = []
 var unlocked_buildings: Array[String] = ["WoodWall", "WatchTower", "StoneThrower"]
 var building_scene: PackedScene = null
+var stat_bonuses: Dictionary = {}  # Accumulated stat upgrades: stat_name -> value
 
 
 func _ready() -> void:
@@ -112,6 +113,32 @@ func clear_all_buildings() -> void:
 	active_buildings.clear()
 
 
+## Store an accumulated stat bonus and apply it to all existing buildings
+func add_stat_bonus(stat: String, value) -> void:
+	if not stat_bonuses.has(stat):
+		stat_bonuses[stat] = 0
+	stat_bonuses[stat] += value
+
+	# Apply to existing buildings
+	for building in active_buildings:
+		if building == null or not is_instance_valid(building):
+			continue
+		_apply_single_stat_bonus(building, stat, value)
+
+
+func _apply_single_stat_bonus(building: Node2D, stat: String, value) -> void:
+	match stat:
+		"attack_damage":
+			building.attack_damage += value
+		"attack_range":
+			building.attack_range += value
+		"attack_speed":
+			building.attack_speed += value
+		"health":
+			building.max_health += value
+			building.health += value
+
+
 func _create_building_node(building_id: String, config: Dictionary, grid_pos: Vector2i) -> Node2D:
 	var building_scene: PackedScene = preload("res://scenes/entities/building.tscn")
 	var building: Node2D = building_scene.instantiate()
@@ -125,4 +152,9 @@ func _create_building_node(building_id: String, config: Dictionary, grid_pos: Ve
 	building.building_type = config.get("building_type", BuildingType.DEFENSIVE)
 	building.position = GridMapSystem.grid_to_world(grid_pos)
 	building.name = building_id + "_" + str(grid_pos.x) + "_" + str(grid_pos.y)
+
+	# Apply accumulated stat bonuses from roguelike choices
+	for stat in stat_bonuses.keys():
+		_apply_single_stat_bonus(building, stat, stat_bonuses[stat])
+
 	return building

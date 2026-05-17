@@ -44,6 +44,9 @@ func start_wave() -> void:
 	# Apply recurring per-wave resource generation bonuses
 	RogueChoiceSystem.apply_per_wave_generation()
 
+	# Apply resource building per-wave generation
+	_apply_resource_building_generation()
+
 	var config: Dictionary = get_wave_config(current_wave)
 	_build_spawn_queue(config)
 
@@ -153,3 +156,20 @@ func reset() -> void:
 	spawn_queue.clear()
 	total_enemies_to_spawn = 0
 	total_enemies_spawned = 0
+
+
+func _apply_resource_building_generation() -> void:
+	for building in BuildingSystem.active_buildings:
+		if building == null or not is_instance_valid(building):
+			continue
+		var building_id: String = building.get("building_id") if building.get("building_id") != null else ""
+		var config: Dictionary = ConfigSystem.get_building_config(building_id)
+		var special: Dictionary = config.get("special", {})
+		var resource_type: String = special.get("resource_type", "")
+		var amount: int = special.get("amount_per_wave", 0)
+		if resource_type.is_empty() or amount <= 0:
+			continue
+		# Apply efficient_gathering tech: 50% bonus
+		if RogueChoiceSystem.is_tech_unlocked("efficient_gathering"):
+			amount = int(amount * 1.5)
+		ResourceSystem.add_resource(resource_type, amount)
