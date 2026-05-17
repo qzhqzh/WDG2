@@ -1,0 +1,319 @@
+{
+  "choices": [
+    {
+      "id": "unlock_stone_thrower",
+      "name": "Stone Thrower Blueprint",
+      "description": "Unlock the Stone Thrower building for placement.",
+      "type": "BUILDING_UNLOCK",
+      "category": "building",
+      "one_time": true,
+      "effects": {"building_id": "StoneThrower"}
+    },
+    {
+      "id": "unlock_hunter_trap",
+      "name": "Hunter's Knowledge",
+      "description": "Unlock the Hunter Trap building for placement.",
+      "type": "BUILDING_UNLOCK",
+      "category": "building",
+      "one_time": true,
+      "effects": {"building_id": "HunterTrap"}
+    },
+    {
+      "id": "unlock_healing_hut",
+      "name": "Shaman's Blessing",
+      "description": "Unlock the Healing Hut support building.",
+      "type": "BUILDING_UNLOCK",
+      "category": "building",
+      "one_time": true,
+      "effects": {"building_id": "HealingHut"}
+    },
+    {
+      "id": "unlock_food_gatherer",
+      "name": "Foraging Techniques",
+      "description": "Unlock the Food Gatherer resource building.",
+      "type": "BUILDING_UNLOCK",
+      "category": "building",
+      "one_time": true,
+      "effects": {"building_id": "FoodGatherer"}
+    },
+    {
+      "id": "unlock_lumber_mill",
+      "name": "Sawmill Design",
+      "description": "Unlock the Lumber Mill resource building.",
+      "type": "BUILDING_UNLOCK",
+      "category": "building",
+      "one_time": true,
+      "effects": {"building_id": "LumberMill"}
+    },
+    {
+      "id": "unlock_barricade",
+      "name": "Reinforced Walls",
+      "description": "Unlock the Barricade defensive building.",
+      "type": "BUILDING_UNLOCK",
+      "category": "building",
+      "one_time": true,
+      "effects": {"building_id": "Barricade"}
+    },
+    {
+      "id": "gold_bonus_small",
+      "name": "Found Gold Vein",
+      "description": "Gain 30 gold immediately.",
+      "type": "RESOURCE_BONUS",
+      "category": "resource",
+      "one_time": false,
+      "effects": {"gold": 30}
+    },
+    {
+      "id": "gold_bonus_large",
+      "name": "Ancient Treasury",
+      "description": "Gain 60 gold immediately.",
+      "type": "RESOURCE_BONUS",
+      "category": "resource",
+      "one_time": false,
+      "effects": {"gold": 60}
+    },
+    {
+      "id": "wood_bonus_small",
+      "name": "Abundant Forest",
+      "description": "Gain 25 wood immediately.",
+      "type": "RESOURCE_BONUS",
+      "category": "resource",
+      "one_time": false,
+      "effects": {"wood": 25}
+    },
+    {
+      "id": "wood_bonus_large",
+      "name": "Lumber Stockpile",
+      "description": "Gain 50 wood immediately.",
+      "type": "RESOURCE_BONUS",
+      "category": "resource",
+      "one_time": false,
+      "effects": {"wood": 50}
+    },
+    {
+      "id": "stone_bonus_small",
+      "name": "Quarry Discovery",
+      "description": "Gain 20 stone immediately.",
+      "type": "RESOURCE_BONUS",
+      "category": "resource",
+      "one_time": false,
+      "effects": {"stone": 20}
+    },
+    {
+      "id": "stone_bonus_large",
+      "name": "Mountain Cache",
+      "description": "Gain 40 stone immediately.",
+      "type": "RESOURCE_BONUS",
+      "category": "resource",
+      "one_time": false,
+      "effects": {"stone": 40}
+    },
+    {
+      "id": "food_bonus",
+      "name": "Bountiful Harvest",
+      "description": "Gain 30 food immediately.",
+      "type": "RESOURCE_BONUS",
+      "category": "resource",
+      "one_time": false,
+      "effects": {"food": 30}
+    },
+    {
+      "id": "multi_resource_bonus",
+      "name": "Trade Caravan",
+      "description": "Gain 15 of each resource.",
+      "type": "RESOURCE_BONUS",
+      "category": "resource",
+      "one_time": false,
+      "effects": {"gold": 15, "wood": 15, "stone": 15, "food": 15}
+    },
+    {
+      "id": "building_damage_up_1",
+      "name": "Sharpened Arrows",
+      "description": "All buildings gain +3 attack damage.",
+      "type": "STAT_UPGRADE",
+      "category": "stat",
+      "one_time": false,
+      "effects": {"target": "buildings", "stat": "attack_damage", "value": 3}
+    },
+    {
+      "id": "building_damage_up_2",
+      "name": "Forged Weapons",
+      "description": "All buildings gain +5 attack damage.",
+      "type": "STAT_UPGRADE",
+      "category": "stat",
+      "one_time": false,
+      "effects": {"target": "buildings", "stat": "attack_damage", "value": 5}
+    },
+    {
+      "id": "building_range_up_1",
+      "name": "Eagle Eyes",
+      "description": "All buildings gain +1 attack range.",
+      "type": "STAT_UPGRADE",
+      "category": "stat",
+      "one_time": false,
+      "effects": {"target": "buildings", "stat": "attack_range", "value": 1}
+    },
+    {
+      "id": "building_range_up_2",
+      "name": "Far Sight",
+      "description": "All buildings gain +2 attack range.",
+      "type": "STAT_UPGRADE",
+      "category": "stat",
+      "one_time": false,
+      "effects": {"target": "buildings", "stat": "attack_range", "value": 2}
+    },
+    {
+      "id": "building_speed_up_1",
+      "name": "Rapid Fire",
+      "description": "All buildings gain +0.3 attack speed.",
+      "type": "STAT_UPGRADE",
+      "category": "stat",
+      "one_time": false,
+      "effects": {"target": "buildings", "stat": "attack_speed", "value": 0.3}
+    },
+    {
+      "id": "building_health_up_1",
+      "name": "Reinforced Foundations",
+      "description": "All buildings gain +30 max health.",
+      "type": "STAT_UPGRADE",
+      "category": "stat",
+      "one_time": false,
+      "effects": {"target": "buildings", "stat": "health", "value": 30}
+    },
+    {
+      "id": "building_health_up_2",
+      "name": "Stone Foundations",
+      "description": "All buildings gain +60 max health.",
+      "type": "STAT_UPGRADE",
+      "category": "stat",
+      "one_time": false,
+      "effects": {"target": "buildings", "stat": "health", "value": 60}
+    },
+    {
+      "id": "core_health_up_1",
+      "name": "Fortified Core",
+      "description": "Civilization Core gains +50 max health.",
+      "type": "STAT_UPGRADE",
+      "category": "stat",
+      "one_time": false,
+      "effects": {"target": "core", "stat": "max_health", "value": 50}
+    },
+    {
+      "id": "core_health_up_2",
+      "name": "Ancient Wards",
+      "description": "Civilization Core gains +100 max health.",
+      "type": "STAT_UPGRADE",
+      "category": "stat",
+      "one_time": false,
+      "effects": {"target": "core", "stat": "max_health", "value": 100}
+    },
+    {
+      "id": "tech_double_shot",
+      "name": "Double Shot",
+      "description": "Watch Towers have a 25% chance to fire twice.",
+      "type": "TECH_UNLOCK",
+      "category": "tech",
+      "one_time": true,
+      "effects": {"tech_id": "double_shot"}
+    },
+    {
+      "id": "tech_poison_arrows",
+      "name": "Poison Arrows",
+      "description": "All arrow attacks deal 2 extra damage over time.",
+      "type": "TECH_UNLOCK",
+      "category": "tech",
+      "one_time": true,
+      "effects": {"tech_id": "poison_arrows"}
+    },
+    {
+      "id": "tech_splash_damage",
+      "name": "Explosive Stones",
+      "description": "Stone Throwers deal splash damage to nearby enemies.",
+      "type": "TECH_UNLOCK",
+      "category": "tech",
+      "one_time": true,
+      "effects": {"tech_id": "splash_damage"}
+    },
+    {
+      "id": "tech_trap_slow",
+      "name": "Sticky Traps",
+      "description": "Hunter Traps slow enemies by 50% for 3 seconds.",
+      "type": "TECH_UNLOCK",
+      "category": "tech",
+      "one_time": true,
+      "effects": {"tech_id": "trap_slow"}
+    },
+    {
+      "id": "tech_resource_gen",
+      "name": "Efficient Gathering",
+      "description": "Resource buildings generate 50% more resources.",
+      "type": "TECH_UNLOCK",
+      "category": "tech",
+      "one_time": true,
+      "effects": {"tech_id": "efficient_gathering"}
+    },
+    {
+      "id": "special_heal_core",
+      "name": "Divine Restoration",
+      "description": "Immediately heal the Civilization Core for 100 HP.",
+      "type": "SPECIAL_ABILITY",
+      "category": "special",
+      "one_time": false,
+      "effects": {"ability_type": "heal_core", "amount": 100}
+    },
+    {
+      "id": "special_damage_all",
+      "name": "Lightning Storm",
+      "description": "Deal 25 damage to all currently active enemies.",
+      "type": "SPECIAL_ABILITY",
+      "category": "special",
+      "one_time": false,
+      "effects": {"ability_type": "damage_all_enemies", "amount": 25}
+    },
+    {
+      "id": "special_heal_core_small",
+      "name": "Nature's Touch",
+      "description": "Heal the Civilization Core for 50 HP.",
+      "type": "SPECIAL_ABILITY",
+      "category": "special",
+      "one_time": false,
+      "effects": {"ability_type": "heal_core", "amount": 50}
+    },
+    {
+      "id": "resource_wood_gen",
+      "name": "Woodcutter Camp",
+      "description": "Gain 8 wood at the start of each wave.",
+      "type": "STAT_UPGRADE",
+      "category": "resource_gen",
+      "one_time": false,
+      "effects": {"target": "resources", "stat": "wood", "value": 8}
+    },
+    {
+      "id": "resource_gold_gen",
+      "name": "Tax Collector",
+      "description": "Gain 10 gold at the start of each wave.",
+      "type": "STAT_UPGRADE",
+      "category": "resource_gen",
+      "one_time": false,
+      "effects": {"target": "resources", "stat": "gold", "value": 10}
+    },
+    {
+      "id": "resource_stone_gen",
+      "name": "Stone Quarry Rights",
+      "description": "Gain 6 stone at the start of each wave.",
+      "type": "STAT_UPGRADE",
+      "category": "resource_gen",
+      "one_time": false,
+      "effects": {"target": "resources", "stat": "stone", "value": 6}
+    },
+    {
+      "id": "resource_food_gen",
+      "name": "Hunting Grounds",
+      "description": "Gain 8 food at the start of each wave.",
+      "type": "STAT_UPGRADE",
+      "category": "resource_gen",
+      "one_time": false,
+      "effects": {"target": "resources", "stat": "food", "value": 8}
+    }
+  ]
+}

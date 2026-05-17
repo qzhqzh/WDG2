@@ -1,0 +1,37 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; but it can also be edited manually.
+
+config_version=5
+
+[application]
+
+config/name="WDG2 - 多纪元文明防守肉鸽"
+run/main_scene="res://scenes/main/main.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+
+[autoload]
+
+ConfigSystem="*res://scripts/systems/config_system.gd"
+GameFlow="*res://scripts/systems/game_flow.gd"
+GridMapSystem="*res://scripts/systems/grid_map_system.gd"
+ResourceSystem="*res://scripts/systems/resource_system.gd"
+BuildingSystem="*res://scripts/systems/building_system.gd"
+EnemySystem="*res://scripts/systems/enemy_system.gd"
+WaveSystem="*res://scripts/systems/wave_system.gd"
+CombatSystem="*res://scripts/systems/combat_system.gd"
+RogueChoiceSystem="*res://scripts/systems/rogue_choice_system.gd"
+CivilizationStageSystem="*res://scripts/systems/civilization_stage_system.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/mode=2
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

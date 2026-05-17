@@ -1,0 +1,115 @@
+{
+  "waves": [
+    {
+      "wave_number": 1,
+      "name": "Lone Wolves",
+      "enemies": [
+        {"enemy_id": "Wolf", "count": 5, "spawn_delay": 2.0}
+      ],
+      "reward_choices_count": 3,
+      "reward_resources": {"gold": 20, "wood": 10}
+    },
+    {
+      "wave_number": 2,
+      "name": "Pack Hunt",
+      "enemies": [
+        {"enemy_id": "Wolf", "count": 6, "spawn_delay": 1.8},
+        {"enemy_id": "Raider", "count": 2, "spawn_delay": 3.0}
+      ],
+      "reward_choices_count": 3,
+      "reward_resources": {"gold": 25, "wood": 15}
+    },
+    {
+      "wave_number": 3,
+      "name": "Tribal Scouts",
+      "enemies": [
+        {"enemy_id": "SwiftScout", "count": 4, "spawn_delay": 1.5},
+        {"enemy_id": "Raider", "count": 4, "spawn_delay": 2.5},
+        {"enemy_id": "Wolf", "count": 3, "spawn_delay": 2.0}
+      ],
+      "reward_choices_count": 3,
+      "reward_resources": {"gold": 30, "wood": 15, "stone": 10}
+    },
+    {
+      "wave_number": 4,
+      "name": "Heavy Assault",
+      "enemies": [
+        {"enemy_id": "ShieldBrute", "count": 2, "spawn_delay": 4.0},
+        {"enemy_id": "Raider", "count": 6, "spawn_delay": 2.0},
+        {"enemy_id": "Swarm", "count": 8, "spawn_delay": 1.0}
+      ],
+      "reward_choices_count": 3,
+      "reward_resources": {"gold": 40, "stone": 20}
+    },
+    {
+      "wave_number": 5,
+      "name": "Alpha Bear - BOSS",
+      "is_boss": true,
+      "enemies": [
+        {"enemy_id": "Bear", "count": 3, "spawn_delay": 3.0},
+        {"enemy_id": "Wolf", "count": 8, "spawn_delay": 1.5},
+        {"enemy_id": "EliteWarrior", "count": 1, "spawn_delay": 8.0}
+      ],
+      "reward_choices_count": 3,
+      "reward_resources": {"gold": 60, "wood": 30, "stone": 20, "food": 20}
+    },
+    {
+      "wave_number": 6,
+      "name": "Raiding Party",
+      "enemies": [
+        {"enemy_id": "Raider", "count": 8, "spawn_delay": 1.8},
+        {"enemy_id": "SwiftScout", "count": 5, "spawn_delay": 1.2},
+        {"enemy_id": "Shaman", "count": 1, "spawn_delay": 5.0}
+      ],
+      "reward_choices_count": 3,
+      "reward_resources": {"gold": 35, "wood": 20, "stone": 15}
+    },
+    {
+      "wave_number": 7,
+      "name": "The Swarm",
+      "enemies": [
+        {"enemy_id": "Swarm", "count": 20, "spawn_delay": 0.8},
+        {"enemy_id": "Raider", "count": 4, "spawn_delay": 3.0}
+      ],
+      "reward_choices_count": 3,
+      "reward_resources": {"gold": 40, "food": 25}
+    },
+    {
+      "wave_number": 8,
+      "name": "Shield Wall",
+      "enemies": [
+        {"enemy_id": "ShieldBrute", "count": 4, "spawn_delay": 3.5},
+        {"enemy_id": "Shaman", "count": 2, "spawn_delay": 4.0},
+        {"enemy_id": "Raider", "count": 6, "spawn_delay": 2.0}
+      ],
+      "reward_choices_count": 3,
+      "reward_resources": {"gold": 50, "stone": 25}
+    },
+    {
+      "wave_number": 9,
+      "name": "Night Ambush",
+      "enemies": [
+        {"enemy_id": "SwiftScout", "count": 8, "spawn_delay": 1.0},
+        {"enemy_id": "Bear", "count": 2, "spawn_delay": 5.0},
+        {"enemy_id": "Shaman", "count": 2, "spawn_delay": 3.0},
+        {"enemy_id": "ShieldBrute", "count": 3, "spawn_delay": 3.5}
+      ],
+      "reward_choices_count": 3,
+      "reward_resources": {"gold": 55, "wood": 25, "stone": 20, "food": 20}
+    },
+    {
+      "wave_number": 10,
+      "name": "Warlord's Siege - BOSS",
+      "is_boss": true,
+      "enemies": [
+        {"enemy_id": "EliteWarrior", "count": 2, "spawn_delay": 6.0},
+        {"enemy_id": "ShieldBrute", "count": 4, "spawn_delay": 3.0},
+        {"enemy_id": "Shaman", "count": 3, "spawn_delay": 4.0},
+        {"enemy_id": "Raider", "count": 10, "spawn_delay": 1.5},
+        {"enemy_id": "Swarm", "count": 12, "spawn_delay": 0.7}
+      ],
+      "reward_choices_count": 3,
+      "reward_resources": {"gold": 100, "wood": 50, "stone": 40, "food": 40}
+    }
+  ]
+}
