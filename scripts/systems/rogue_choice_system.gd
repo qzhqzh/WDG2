@@ -1,0 +1,187 @@
+extends Node
+class_name RogueChoiceSystemClass
+
+## RogueChoiceSystem autoload - generates and applies post-wave roguelike choices (3-pick-1)
+
+signal choice_made(choice: Dictionary)
+signal choices_presented(choices: Array)
+
+enum ChoiceType {
+	BUILDING_UNLOCK,
+	RESOURCE_BONUS,
+	STAT_UPGRADE,
+	TECH_UNLOCK,
+	SPECIAL_ABILITY
+}
+
+var available_pool: Array = []
+var chosen_history: Array = []  # Track what player has chosen
+var excluded_ids: Array = []  # Choices that can only be picked once
+
+
+func _ready() -> void:
+	_load_choice_pool()
+
+
+func _load_choice_pool() -> void:
+	available_pool = ConfigSystem.get_roguelike_choices()
+
+
+func generate_choices(count: int = 3) -> Array:
+	var pool := get_available_pool()
+	if pool.is_empty():
+		return []
+
+	var choices: Array = []
+	var used_indices: Array = []
+
+	# Try to get choices from different categories for variety
+	var categories_used: Array = []
+	var attempts: int = 0
+	var max_attempts: int = count * 10
+
+	while choices.size() < count and attempts < max_attempts:
+		attempts += 1
+		var index: int = randi() % pool.size()
+		if index in used_indices:
+			continue
+		var choice: Dictionary = pool[index]
+
+		# Prefer variety in categories
+		var category: String = choice.get("category", "")
+		if category in categories_used and attempts < count * 5:
+			continue
+
+		used_indices.append(index)
+		categories_used.append(category)
+		choices.append(choice)
+
+	choices_presented.emit(choices)
+	return choices
+
+
+func apply_choice(choice: Dictionary) -> void:
+	var choice_type: String = choice.get("type", "")
+	var effects: Dictionary = choice.get("effects", {})
+	var choice_id: String = choice.get("id", "")
+
+	match choice_type:
+		"BUILDING_UNLOCK":
+			_apply_building_unlock(effects)
+		"RESOURCE_BONUS":
+			_apply_resource_bonus(effects)
+		"STAT_UPGRADE":
+			_apply_stat_upgrade(effects)
+		"TECH_UNLOCK":
+			_apply_tech_unlock(effects)
+		"SPECIAL_ABILITY":
+			_apply_special_ability(effects)
+
+	chosen_history.append(choice)
+
+	# Remove one-time choices from pool
+	if choice.get("one_time", false):
+		excluded_ids.append(choice_id)
+
+	choice_made.emit(choice)
+
+
+func get_available_pool() -> Array:
+	var pool: Array = []
+	for choice in available_pool:
+		var choice_id: String = choice.get("id", "")
+		if choice_id not in excluded_ids:
+			pool.append(choice)
+	return pool
+
+
+func get_chosen_history() -> Array:
+	return chosen_history
+
+
+func reset() -> void:
+	chosen_history.clear()
+	excluded_ids.clear()
+	_load_choice_pool()
+
+
+func _apply_building_unlock(effects: Dictionary) -> void:
+	var building_id: String = effects.get("building_id", "")
+	if not building_id.is_empty():
+		BuildingSystem.unlock_building(building_id)
+
+
+func _apply_resource_bonus(effects: Dictionary) -> void:
+	for resource_type in effects.keys():
+		var amount: int = effects[resource_type]
+		ResourceSystem.add_resource(resource_type, amount)
+
+
+func _apply_stat_upgrade(effects: Dictionary) -> void:
+	var target: String = effects.get("target", "")
+	var stat: String = effects.get("stat", "")
+	var value = effects.get("value", 0)
+
+	match target:
+		"buildings":
+			_upgrade_all_buildings(stat, value)
+		"core":
+			_upgrade_core(stat, value)
+		"resources":
+			_upgrade_resource_generation(stat, value)
+
+
+func _apply_tech_unlock(effects: Dictionary) -> void:
+	# Tech unlocks can enable new mechanics or bonuses
+	var tech_id: String = effects.get("tech_id", "")
+	# Store tech state for other systems to query
+	if not tech_id.is_empty():
+		chosen_history.append({"tech": tech_id})
+
+
+func _apply_special_ability(effects: Dictionary) -> void:
+	# Special abilities are unique powerful effects
+	var ability_type: String = effects.get("ability_type", "")
+	match ability_type:
+		"heal_core":
+			var amount: int = effects.get("amount", 50)
+			var core_nodes := get_tree().get_nodes_in_group("civilization_core")
+			if not core_nodes.is_empty():
+				core_nodes[0].heal(amount)
+		"damage_all_enemies":
+			var damage: int = effects.get("amount", 25)
+			for enemy in EnemySystem.active_enemies.duplicate():
+				if enemy != null and is_instance_valid(enemy):
+					CombatSystem.apply_damage(enemy, damage)
+
+
+func _upgrade_all_buildings(stat: String, value) -> void:
+	for building in BuildingSystem.active_buildings:
+		if building == null or not is_instance_valid(building):
+			continue
+		match stat:
+			"attack_damage":
+				building.attack_damage += value
+			"attack_range":
+				building.attack_range += value
+			"attack_speed":
+				building.attack_speed += value
+			"health":
+				building.max_health += value
+				building.health += value
+
+
+func _upgrade_core(stat: String, value) -> void:
+	var core_nodes := get_tree().get_nodes_in_group("civilization_core")
+	if core_nodes.is_empty():
+		return
+	var core: Node2D = core_nodes[0]
+	match stat:
+		"max_health":
+			core.max_health += value
+			core.current_health += value
+
+
+func _upgrade_resource_generation(stat: String, value) -> void:
+	# Boost starting resources for next wave
+	ResourceSystem.add_resource(stat, value)

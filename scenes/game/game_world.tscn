@@ -1,0 +1,206 @@
+[gd_scene load_steps=6 format=3 uid="uid://c2game01"]
+
+[ext_resource type="Script" path="res://scripts/game_world.gd" id="1_gworld"]
+[ext_resource type="Script" path="res://scripts/entities/civilization_core.gd" id="2_core"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="3_hud"]
+[ext_resource type="Script" path="res://scripts/ui/rogue_choice_panel.gd" id="4_rogue"]
+[ext_resource type="Script" path="res://scripts/ui/build_menu.gd" id="5_build"]
+
+[node name="GameWorld" type="Node2D" groups=["game_world"]]
+script = ExtResource("1_gworld")
+
+[node name="BuildingContainer" type="Node2D" parent="."]
+
+[node name="EnemyContainer" type="Node2D" parent="."]
+
+[node name="CivilizationCore" type="Node2D" parent="."]
+script = ExtResource("2_core")
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="HUD" type="Control" parent="UILayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_hud")
+
+[node name="WaveLabel" type="Label" parent="UILayer/HUD"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 10.0
+offset_right = 200.0
+offset_bottom = 40.0
+text = "Wave: 0 / 10"
+
+[node name="ResourcesContainer" type="HBoxContainer" parent="UILayer/HUD"]
+layout_mode = 0
+offset_left = 300.0
+offset_top = 10.0
+offset_right = 900.0
+offset_bottom = 40.0
+
+[node name="GoldLabel" type="Label" parent="UILayer/HUD/ResourcesContainer"]
+text = "Gold: 100"
+
+[node name="WoodLabel" type="Label" parent="UILayer/HUD/ResourcesContainer"]
+text = "Wood: 50"
+
+[node name="StoneLabel" type="Label" parent="UILayer/HUD/ResourcesContainer"]
+text = "Stone: 30"
+
+[node name="FoodLabel" type="Label" parent="UILayer/HUD/ResourcesContainer"]
+text = "Food: 50"
+
+[node name="HealthBar" type="ProgressBar" parent="UILayer/HUD"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 50.0
+offset_right = 250.0
+offset_bottom = 70.0
+max_value = 500.0
+value = 500.0
+
+[node name="HealthLabel" type="Label" parent="UILayer/HUD"]
+layout_mode = 0
+offset_left = 260.0
+offset_top = 50.0
+offset_right = 400.0
+offset_bottom = 70.0
+text = "500 / 500"
+
+[node name="StageLabel" type="Label" parent="UILayer/HUD"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 80.0
+offset_right = 200.0
+offset_bottom = 100.0
+text = "Era: Village"
+
+[node name="StateLabel" type="Label" parent="UILayer/HUD"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 110.0
+offset_right = 200.0
+offset_bottom = 130.0
+text = "Build Phase"
+
+[node name="RogueChoicePanel" type="Control" parent="UILayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4_rogue")
+
+[node name="PanelContainer" type="PanelContainer" parent="UILayer/RogueChoicePanel"]
+layout_mode = 0
+offset_left = 260.0
+offset_top = 200.0
+offset_right = 1660.0
+offset_bottom = 800.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UILayer/RogueChoicePanel/PanelContainer"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer"]
+layout_mode = 2
+text = "Choose Your Reward"
+horizontal_alignment = 1
+
+[node name="ChoicesContainer" type="HBoxContainer" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Choice1" type="VBoxContainer" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Button" type="Button" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice1"]
+layout_mode = 2
+text = "Choice 1"
+
+[node name="TypeLabel" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice1"]
+layout_mode = 2
+text = "[TYPE]"
+horizontal_alignment = 1
+
+[node name="Description" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice1"]
+layout_mode = 2
+text = "Description"
+autowrap_mode = 2
+
+[node name="Choice2" type="VBoxContainer" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Button" type="Button" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice2"]
+layout_mode = 2
+text = "Choice 2"
+
+[node name="TypeLabel" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice2"]
+layout_mode = 2
+text = "[TYPE]"
+horizontal_alignment = 1
+
+[node name="Description" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice2"]
+layout_mode = 2
+text = "Description"
+autowrap_mode = 2
+
+[node name="Choice3" type="VBoxContainer" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Button" type="Button" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice3"]
+layout_mode = 2
+text = "Choice 3"
+
+[node name="TypeLabel" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice3"]
+layout_mode = 2
+text = "[TYPE]"
+horizontal_alignment = 1
+
+[node name="Description" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice3"]
+layout_mode = 2
+text = "Description"
+autowrap_mode = 2
+
+[node name="BuildMenu" type="Control" parent="UILayer"]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -400.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("5_build")
+
+[node name="PanelContainer" type="PanelContainer" parent="UILayer/BuildMenu"]
+layout_mode = 2
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UILayer/BuildMenu/PanelContainer"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="UILayer/BuildMenu/PanelContainer/VBoxContainer"]
+layout_mode = 2
+text = "Buildings"
+horizontal_alignment = 1
+
+[node name="BuildingList" type="VBoxContainer" parent="UILayer/BuildMenu/PanelContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="StartWaveButton" type="Button" parent="UILayer/BuildMenu/PanelContainer/VBoxContainer"]
+layout_mode = 2
+text = "Start Wave"

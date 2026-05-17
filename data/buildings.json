@@ -1,0 +1,103 @@
+{
+  "buildings": [
+    {
+      "id": "WoodWall",
+      "name": "Wood Wall",
+      "description": "A simple wooden barricade that blocks enemy movement. Cheap but fragile.",
+      "cost": {"wood": 15},
+      "health": 150,
+      "attack_damage": 0,
+      "attack_range": 0.0,
+      "attack_speed": 0.0,
+      "building_type": "DEFENSIVE",
+      "era": "primitive"
+    },
+    {
+      "id": "WatchTower",
+      "name": "Watch Tower",
+      "description": "An elevated tower with archers that attack enemies from a distance.",
+      "cost": {"wood": 20, "gold": 15},
+      "health": 80,
+      "attack_damage": 12,
+      "attack_range": 4.0,
+      "attack_speed": 1.2,
+      "building_type": "OFFENSIVE",
+      "era": "primitive"
+    },
+    {
+      "id": "StoneThrower",
+      "name": "Stone Thrower",
+      "description": "A catapult-like device that hurls rocks at enemies. High damage, slow attack.",
+      "cost": {"stone": 25, "wood": 10},
+      "health": 100,
+      "attack_damage": 30,
+      "attack_range": 5.0,
+      "attack_speed": 0.5,
+      "building_type": "OFFENSIVE",
+      "era": "primitive"
+    },
+    {
+      "id": "HunterTrap",
+      "name": "Hunter Trap",
+      "description": "A concealed trap that damages and slows enemies walking over it.",
+      "cost": {"wood": 10, "gold": 10},
+      "health": 50,
+      "attack_damage": 20,
+      "attack_range": 1.0,
+      "attack_speed": 0.8,
+      "building_type": "OFFENSIVE",
+      "era": "primitive"
+    },
+    {
+      "id": "HealingHut",
+      "name": "Healing Hut",
+      "description": "A shaman's hut that slowly repairs nearby buildings.",
+      "cost": {"wood": 20, "food": 15},
+      "health": 75,
+      "attack_damage": 0,
+      "attack_range": 3.0,
+      "attack_speed": 0.0,
+      "building_type": "SUPPORT",
+      "era": "primitive",
+      "special": {"heal_rate": 5, "heal_range": 3.0}
+    },
+    {
+      "id": "FoodGatherer",
+      "name": "Food Gatherer",
+      "description": "A foraging station that generates food each wave.",
+      "cost": {"wood": 15, "gold": 10},
+      "health": 60,
+      "attack_damage": 0,
+      "attack_range": 0.0,
+      "attack_speed": 0.0,
+      "building_type": "RESOURCE",
+      "era": "primitive",
+      "special": {"resource_type": "food", "amount_per_wave": 8}
+    },
+    {
+      "id": "LumberMill",
+      "name": "Lumber Mill",
+      "description": "A sawmill that produces wood each wave from nearby trees.",
+      "cost": {"gold": 20},
+      "health": 70,
+      "attack_damage": 0,
+      "attack_range": 0.0,
+      "attack_speed": 0.0,
+      "building_type": "RESOURCE",
+      "era": "primitive",
+      "special": {"resource_type": "wood", "amount_per_wave": 10}
+    },
+    {
+      "id": "Barricade",
+      "name": "Barricade",
+      "description": "A reinforced stone barricade. Sturdier than wood walls.",
+      "cost": {"stone": 20, "wood": 10},
+      "health": 250,
+      "attack_damage": 0,
+      "attack_range": 0.0,
+      "attack_speed": 0.0,
+      "building_type": "DEFENSIVE",
+      "era": "primitive"
+    }
+  ]
+}

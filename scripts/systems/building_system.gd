@@ -1,0 +1,127 @@
+extends Node
+class_name BuildingSystemClass
+
+## BuildingSystem autoload - manages building placement, lifecycle, and upgrades
+
+signal building_placed(building: Node2D, grid_pos: Vector2i)
+signal building_destroyed(building: Node2D, grid_pos: Vector2i)
+signal building_upgraded(building: Node2D, new_level: int)
+
+enum BuildingType {
+	OFFENSIVE,
+	DEFENSIVE,
+	RESOURCE,
+	SUPPORT
+}
+
+var active_buildings: Array[Node2D] = []
+var unlocked_buildings: Array[String] = ["WoodWall", "WatchTower", "StoneThrower"]
+var building_scene: PackedScene = null
+
+
+func _ready() -> void:
+	pass
+
+
+func place_building(building_id: String, grid_pos: Vector2i) -> Node2D:
+	# Validate placement
+	if not can_place_building(building_id, grid_pos):
+		return null
+
+	# Get building config
+	var config: Dictionary = ConfigSystem.get_building_config(building_id)
+	if config.is_empty():
+		return null
+
+	# Check resources
+	var cost: Dictionary = config.get("cost", {})
+	if not ResourceSystem.can_afford(cost):
+		return null
+
+	# Spend resources
+	for resource_type in cost.keys():
+		ResourceSystem.spend_resource(resource_type, cost[resource_type])
+
+	# Place on grid
+	GridMapSystem.place_building(grid_pos, building_id)
+
+	# Create building node
+	var building_node := _create_building_node(building_id, config, grid_pos)
+	active_buildings.append(building_node)
+	building_placed.emit(building_node, grid_pos)
+
+	return building_node
+
+
+func can_place_building(building_id: String, grid_pos: Vector2i) -> bool:
+	if not GridMapSystem.is_cell_buildable(grid_pos):
+		return false
+	if building_id not in unlocked_buildings:
+		return false
+	var config: Dictionary = ConfigSystem.get_building_config(building_id)
+	if config.is_empty():
+		return false
+	var cost: Dictionary = config.get("cost", {})
+	return ResourceSystem.can_afford(cost)
+
+
+func remove_building(building: Node2D) -> void:
+	if building == null:
+		return
+	var grid_pos: Vector2i = building.get("grid_pos")
+	GridMapSystem.remove_building(grid_pos)
+	active_buildings.erase(building)
+	building_destroyed.emit(building, grid_pos)
+	building.queue_free()
+
+
+func destroy_building(building: Node2D) -> void:
+	if building == null:
+		return
+	var grid_pos: Vector2i = building.get("grid_pos")
+	GridMapSystem.remove_building(grid_pos)
+	active_buildings.erase(building)
+	building_destroyed.emit(building, grid_pos)
+	building.queue_free()
+
+
+func unlock_building(building_id: String) -> void:
+	if building_id not in unlocked_buildings:
+		unlocked_buildings.append(building_id)
+
+
+func get_unlocked_buildings() -> Array[String]:
+	return unlocked_buildings
+
+
+func get_buildings_in_range(world_pos: Vector2, attack_range: float) -> Array[Node2D]:
+	var result: Array[Node2D] = []
+	for building in active_buildings:
+		if building == null:
+			continue
+		var dist: float = world_pos.distance_to(building.global_position)
+		if dist <= attack_range:
+			result.append(building)
+	return result
+
+
+func clear_all_buildings() -> void:
+	for building in active_buildings:
+		if building != null:
+			building.queue_free()
+	active_buildings.clear()
+
+
+func _create_building_node(building_id: String, config: Dictionary, grid_pos: Vector2i) -> Node2D:
+	var building := preload("res://scripts/entities/building.gd").new()
+	building.building_id = building_id
+	building.grid_pos = grid_pos
+	building.max_health = config.get("health", 100)
+	building.health = building.max_health
+	building.attack_damage = config.get("attack_damage", 0)
+	building.attack_range = config.get("attack_range", 0.0)
+	building.attack_speed = config.get("attack_speed", 0.0)
+	building.building_type = config.get("building_type", BuildingType.DEFENSIVE)
+	building.position = GridMapSystem.grid_to_world(grid_pos)
+	building.name = building_id + "_" + str(grid_pos.x) + "_" + str(grid_pos.y)
+	return building
