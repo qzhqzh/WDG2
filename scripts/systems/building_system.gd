@@ -113,7 +113,8 @@ func clear_all_buildings() -> void:
 
 
 func _create_building_node(building_id: String, config: Dictionary, grid_pos: Vector2i) -> Node2D:
-	var building := preload("res://scripts/entities/building.gd").new()
+	var building_scene: PackedScene = preload("res://scenes/entities/building.tscn")
+	var building: Node2D = building_scene.instantiate()
 	building.building_id = building_id
 	building.grid_pos = grid_pos
 	building.max_health = config.get("health", 100)

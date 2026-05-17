@@ -41,6 +41,9 @@ func start_wave() -> void:
 	is_wave_active = true
 	total_enemies_spawned = 0
 
+	# Apply recurring per-wave resource generation bonuses
+	RogueChoiceSystem.apply_per_wave_generation()
+
 	var config: Dictionary = get_wave_config(current_wave)
 	_build_spawn_queue(config)
 

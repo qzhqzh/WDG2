@@ -19,9 +19,15 @@ signal wave_completed(wave_num: int)
 signal game_over(victory: bool)
 
 var current_state: GameState = GameState.MENU
-var current_wave: int = 0
-var max_waves: int = 10
 var is_paused: bool = false
+
+## Delegates to WaveSystem as the single source of truth for wave tracking
+var current_wave: int:
+	get:
+		return WaveSystem.current_wave
+var max_waves: int:
+	get:
+		return WaveSystem.max_waves
 
 
 func _ready() -> void:
@@ -44,11 +50,11 @@ func _on_state_enter(state: GameState) -> void:
 		GameState.PREPARING:
 			pass
 		GameState.WAVE_ACTIVE:
-			wave_started.emit(current_wave)
+			wave_started.emit(WaveSystem.current_wave)
 		GameState.WAVE_COMPLETE:
-			wave_completed.emit(current_wave)
+			wave_completed.emit(WaveSystem.current_wave)
 		GameState.BOSS:
-			wave_started.emit(current_wave)
+			wave_started.emit(WaveSystem.current_wave)
 		GameState.GAME_OVER:
 			game_over.emit(false)
 		GameState.VICTORY:
@@ -56,13 +62,13 @@ func _on_state_enter(state: GameState) -> void:
 
 
 func start_game() -> void:
-	current_wave = 0
+	WaveSystem.reset()
 	change_state(GameState.PREPARING)
 
 
 func start_wave() -> void:
-	current_wave += 1
-	if _is_boss_wave(current_wave):
+	WaveSystem.start_wave()
+	if _is_boss_wave(WaveSystem.current_wave):
 		change_state(GameState.BOSS)
 	else:
 		change_state(GameState.WAVE_ACTIVE)
@@ -73,7 +79,7 @@ func complete_wave() -> void:
 
 
 func advance_to_preparing() -> void:
-	if current_wave >= max_waves:
+	if WaveSystem.is_last_wave():
 		change_state(GameState.VICTORY)
 	else:
 		change_state(GameState.PREPARING)
@@ -84,7 +90,7 @@ func trigger_game_over() -> void:
 
 
 func return_to_menu() -> void:
-	current_wave = 0
+	WaveSystem.reset()
 	change_state(GameState.MENU)
 
 

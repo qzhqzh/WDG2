@@ -133,7 +133,8 @@ func get_spawn_position() -> Vector2:
 
 
 func _create_enemy_node(enemy_id: String, config: Dictionary) -> Node2D:
-	var enemy := preload("res://scripts/entities/enemy.gd").new()
+	var enemy_scene: PackedScene = preload("res://scenes/entities/enemy.tscn")
+	var enemy: Node2D = enemy_scene.instantiate()
 	enemy.enemy_id = enemy_id
 	enemy.max_health = config.get("health", 50)
 	enemy.health = enemy.max_health

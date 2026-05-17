@@ -142,4 +142,3 @@ func _show_rogue_choices() -> void:
 
 func start_next_wave() -> void:
 	GameFlow.start_wave()
-	WaveSystem.start_wave()

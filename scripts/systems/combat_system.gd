@@ -46,8 +46,9 @@ func check_building_attacks(delta: float) -> void:
 
 
 func _find_best_target(building: Node2D) -> Node2D:
+	var range_world: float = building.get_attack_range_world() if building.has_method("get_attack_range_world") else building.attack_range
 	var enemies_in_range: Array[Node2D] = EnemySystem.get_enemies_in_range(
-		building.global_position, building.attack_range
+		building.global_position, range_world
 	)
 	if enemies_in_range.is_empty():
 		return null
@@ -71,6 +72,10 @@ func apply_damage(target: Node2D, damage: int, source: Node2D = null) -> void:
 	if target == null or not is_instance_valid(target):
 		return
 
+	# Skip dead enemies
+	if target.get("is_alive") == false:
+		return
+
 	# Apply armor reduction
 	var armor: int = target.get("armor") if target.get("armor") != null else 0
 	var effective_damage: int = maxi(1, damage - armor)
@@ -80,12 +85,10 @@ func apply_damage(target: Node2D, damage: int, source: Node2D = null) -> void:
 
 	damage_dealt.emit(source, target, effective_damage)
 
-	# Check if target died
+	# Emit building kill credit signal if enemy died from this hit
 	var health: int = target.get("health") if target.get("health") != null else 0
-	if health <= 0:
-		if source != null:
-			enemy_killed_by_building.emit(source, target)
-		EnemySystem.on_enemy_killed(target)
+	if health <= 0 and source != null:
+		enemy_killed_by_building.emit(source, target)
 
 
 func apply_damage_to_core(damage: int) -> void:

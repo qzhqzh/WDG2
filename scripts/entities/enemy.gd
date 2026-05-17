@@ -80,7 +80,7 @@ func die() -> void:
 	is_alive = false
 	is_moving = false
 	enemy_died.emit()
-	# EnemySystem handles cleanup and reward
+	EnemySystem.on_enemy_killed(self)
 
 
 func apply_slow(multiplier: float, duration: float) -> void:

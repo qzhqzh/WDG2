@@ -17,6 +17,8 @@ enum ChoiceType {
 var available_pool: Array = []
 var chosen_history: Array = []  # Track what player has chosen
 var excluded_ids: Array = []  # Choices that can only be picked once
+var unlocked_techs: Dictionary = {}  # Tech registry: tech_id -> true
+var per_wave_generation: Dictionary = {}  # Recurring per-wave resource bonuses: resource_type -> amount
 
 
 func _ready() -> void:
@@ -102,6 +104,8 @@ func get_chosen_history() -> Array:
 func reset() -> void:
 	chosen_history.clear()
 	excluded_ids.clear()
+	unlocked_techs.clear()
+	per_wave_generation.clear()
 	_load_choice_pool()
 
 
@@ -132,11 +136,20 @@ func _apply_stat_upgrade(effects: Dictionary) -> void:
 
 
 func _apply_tech_unlock(effects: Dictionary) -> void:
-	# Tech unlocks can enable new mechanics or bonuses
+	# Tech unlocks enable new mechanics that other systems can query
 	var tech_id: String = effects.get("tech_id", "")
-	# Store tech state for other systems to query
 	if not tech_id.is_empty():
-		chosen_history.append({"tech": tech_id})
+		unlocked_techs[tech_id] = true
+
+
+## Returns true if the given tech has been unlocked via a roguelike choice
+func is_tech_unlocked(tech_id: String) -> bool:
+	return unlocked_techs.has(tech_id)
+
+
+## Returns all currently unlocked tech IDs
+func get_unlocked_techs() -> Array:
+	return unlocked_techs.keys()
 
 
 func _apply_special_ability(effects: Dictionary) -> void:
@@ -183,5 +196,15 @@ func _upgrade_core(stat: String, value) -> void:
 
 
 func _upgrade_resource_generation(stat: String, value) -> void:
-	# Boost starting resources for next wave
-	ResourceSystem.add_resource(stat, value)
+	# Register a recurring per-wave resource bonus
+	if not per_wave_generation.has(stat):
+		per_wave_generation[stat] = 0
+	per_wave_generation[stat] += value
+
+
+## Called at the start of each wave to grant recurring resource generation bonuses
+func apply_per_wave_generation() -> void:
+	for resource_type in per_wave_generation.keys():
+		var amount: int = per_wave_generation[resource_type]
+		if amount > 0:
+			ResourceSystem.add_resource(resource_type, amount)
