@@ -1,0 +1,14 @@
+{
+  "waves": [
+    {
+      "wave_number": 12,
+      "name": "外部奖励数量验证",
+      "enemies": [
+        {"enemy_id": "Wolf", "count": 1, "spawn_delay": 0.0}
+      ],
+      "reward_choices_count": 2,
+      "reward_resources": {"gold": 1}
+    }
+  ],
+  "localization": {}
+}

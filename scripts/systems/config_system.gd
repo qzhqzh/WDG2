@@ -228,7 +228,7 @@ func _validate_content() -> void:
 			true
 		)
 
-	var waves: Array = _waves_config.get("waves", [])
+	var waves := _sort_and_validate_waves()
 	for wave in waves:
 		for enemy_group in wave.get("enemies", []):
 			var enemy_id: String = enemy_group.get("enemy_id", "")
@@ -247,6 +247,28 @@ func _validate_content() -> void:
 
 	for error_message in validation_errors:
 		push_error("ConfigSystem: " + error_message)
+
+
+func _sort_and_validate_waves() -> Array:
+	var waves: Array = _waves_config.get("waves", [])
+	waves.sort_custom(
+		func(left: Dictionary, right: Dictionary):
+			return int(left.get("wave_number", 0)) < int(right.get("wave_number", 0))
+	)
+	_waves_config["waves"] = waves
+	var seen_numbers: Dictionary = {}
+	for wave_index in range(waves.size()):
+		var wave_number := int(waves[wave_index].get("wave_number", 0))
+		if seen_numbers.has(wave_number):
+			_record_error("Duplicate wave_number: %d" % wave_number)
+		seen_numbers[wave_number] = true
+		var expected_number := wave_index + 1
+		if wave_number != expected_number:
+			_record_error(
+				"Wave numbers must be continuous; expected %d, found %d"
+				% [expected_number, wave_number]
+			)
+	return waves
 
 
 func _record_error(message: String) -> void:
@@ -328,8 +350,17 @@ func _get_stat_effect_error(effect: Dictionary) -> String:
 	}
 	if raw_scope not in allowed_stats or raw_stat not in allowed_stats[raw_scope]:
 		return "uses unsupported stat target %s.%s" % [raw_scope, raw_stat]
-	if not _is_positive_number(effect.get("value")):
-		return "add_stat value must be a positive number"
+	var value = effect.get("value")
+	if (
+		raw_scope == "core"
+		or raw_stat in ["attack_damage", "health"]
+	):
+		if not _is_positive_integer(value):
+			return "add_stat value for %s.%s must be a positive integer" % [
+				raw_scope, raw_stat
+			]
+	elif not _is_positive_number(value):
+		return "add_stat value for %s.%s must be positive" % [raw_scope, raw_stat]
 	return ""
 
 

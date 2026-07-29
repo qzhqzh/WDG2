@@ -197,7 +197,9 @@ func _cancel_placement() -> void:
 
 
 func _show_rogue_choices() -> void:
-	var choices := RogueChoiceSystem.generate_choices(3)
+	var choices := RogueChoiceSystem.generate_choices(
+		WaveSystem.get_reward_choices_count()
+	)
 	if choices.is_empty():
 		GameFlow.advance_to_preparing()
 		return

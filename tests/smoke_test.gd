@@ -97,6 +97,7 @@ func _assert_external_pack_loading() -> void:
 	var additive_name := "__wdg2_test_additive.json"
 	var malformed_name := "__wdg2_test_malformed.json"
 	var boundary_name := "__wdg2_test_boundary.json"
+	var wave_extension_name := "__wdg2_test_00_wave_extension.json"
 	_copy_fixture(
 		"res://tests/fixtures/additive_content_pack.json",
 		pack_directory.path_join(additive_name)
@@ -109,16 +110,26 @@ func _assert_external_pack_loading() -> void:
 		"res://tests/fixtures/boundary_content_pack.json",
 		pack_directory.path_join(boundary_name)
 	)
+	_copy_fixture(
+		"res://tests/fixtures/additive_wave_extension_pack.json",
+		pack_directory.path_join(wave_extension_name)
+	)
 	ConfigSystem.reload_configs()
 	_expect(
 		ConfigSystem.get_building_config("TestBeacon").get("id", "") == "TestBeacon",
 		"JSON packs in user://content_packs should be discovered"
 	)
 	_expect(
-		WaveSystem.max_waves == 11
+		WaveSystem.max_waves == 12
 		and WaveSystem.get_wave_config(11).get("name", "") == "外部首领验证",
-		"external wave additions should reach the runtime wave system"
+		"out-of-order waves from multiple packs should be sorted into runtime order"
 	)
+	WaveSystem.current_wave = 12
+	_expect(
+		WaveSystem.get_reward_choices_count() == 2,
+		"external wave reward choice counts should reach gameplay"
+	)
+	WaveSystem.current_wave = 0
 	_expect(
 		ConfigSystem.get_content_name(
 			ConfigSystem.get_building_config("TestBeacon")
@@ -193,6 +204,12 @@ func _assert_external_pack_loading() -> void:
 		_has_config_error("uses_per_wave must be a non-negative integer"),
 		"civilization ability uses should be type checked"
 	)
+	_expect(
+		_has_config_error(
+			"add_stat value for buildings.attack_damage must be a positive integer"
+		),
+		"discrete stat bonuses should reject fractional values"
+	)
 	var test_hud := HUD.new()
 	_expect(
 		"本地化狂暴机制说明" in test_hud._get_boss_mechanic(
@@ -249,9 +266,21 @@ func _assert_external_pack_loading() -> void:
 		and RogueChoiceSystem.get_chosen_history().size() == history_size,
 		"fractional effects should leave resources and history unchanged"
 	)
+	var fractional_stat := _find_choice("FractionalDiscreteStat")
+	var bonuses_before := BuildingSystem.stat_bonuses.duplicate(true)
+	_expect(
+		not RogueChoiceSystem.apply_choice(fractional_stat),
+		"fractional discrete stat effects should fail before execution"
+	)
+	_expect(
+		BuildingSystem.stat_bonuses == bonuses_before
+		and RogueChoiceSystem.get_chosen_history().size() == history_size,
+		"failed discrete stat effects should leave bonuses and history unchanged"
+	)
 	_remove_user_file(pack_directory.path_join(additive_name))
 	_remove_user_file(pack_directory.path_join(malformed_name))
 	_remove_user_file(pack_directory.path_join(boundary_name))
+	_remove_user_file(pack_directory.path_join(wave_extension_name))
 	ConfigSystem.reload_configs()
 	RogueChoiceSystem.reset()
 	_expect(WaveSystem.max_waves == 10, "removing external packs should restore 10 waves")
