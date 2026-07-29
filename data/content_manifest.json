@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "files": {
+    "buildings": "res://data/buildings.json",
+    "enemies": "res://data/enemies.json",
+    "waves": "res://data/waves.json",
+    "choices": "res://data/roguelike_choices.json",
+    "civilizations": "res://data/civilizations.json",
+    "localization": "res://data/localization.json"
+  }
+}

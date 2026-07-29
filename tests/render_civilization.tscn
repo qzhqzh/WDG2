@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/render_ui_state.gd" id="1_render"]
+
+[node name="RenderCivilization" type="Node"]
+script = ExtResource("1_render")
+mode = "civilization"

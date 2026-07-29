@@ -24,7 +24,7 @@ layout_mode = 2
 
 [node name="TitleLabel" type="Label" parent="PanelContainer/VBoxContainer"]
 layout_mode = 2
-text = "Choose Your Reward"
+text = "选择一项文明强化"
 horizontal_alignment = 1
 
 [node name="ChoicesContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer"]

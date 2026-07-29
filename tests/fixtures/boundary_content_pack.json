@@ -1,0 +1,108 @@
+{
+  "buildings": [
+    {
+      "id": "NegativeCostBuilding",
+      "name": "负成本建筑",
+      "category": "invalid",
+      "cost": {"gold": -5},
+      "health": 10,
+      "attack_damage": 0,
+      "attack_range": 0.0,
+      "attack_speed": 0.0
+    }
+  ],
+  "enemies": [
+    {
+      "id": "InvalidBossFlag",
+      "name": "错误首领标记",
+      "health": 10,
+      "speed": 10.0,
+      "damage": 1,
+      "armor": 0,
+      "is_boss": "true"
+    },
+    {
+      "id": "InvalidEnemyVisual",
+      "name": "错误敌人素材",
+      "health": 10,
+      "speed": 10.0,
+      "damage": 1,
+      "armor": 0,
+      "visual": {"texture": 42}
+    }
+  ],
+  "waves": [
+    {
+      "wave_number": 12,
+      "name": "小数敌人数",
+      "enemies": [
+        {"enemy_id": "Wolf", "count": 0.5, "spawn_delay": 1.0}
+      ]
+    },
+    {
+      "wave_number": 13,
+      "name": "负生成延迟",
+      "enemies": [
+        {"enemy_id": "Wolf", "count": 1, "spawn_delay": -1.0}
+      ]
+    },
+    {
+      "wave_number": 14,
+      "name": "奖励选项越界",
+      "enemies": [
+        {"enemy_id": "Wolf", "count": 1, "spawn_delay": 1.0}
+      ],
+      "reward_choices_count": 4
+    }
+  ],
+  "choices": [
+    {
+      "id": "InvalidCategory",
+      "name": "错误分类",
+      "category": {"invalid": true},
+      "effects": [
+        {"op": "add_resource", "resource": "gold", "value": 1}
+      ]
+    },
+    {
+      "id": "FractionalResource",
+      "name": "小数资源",
+      "category": "invalid",
+      "effects": [
+        {"op": "add_resource", "resource": "gold", "value": 0.5}
+      ]
+    },
+    {
+      "id": "FractionalDiscreteStat",
+      "name": "小数离散属性",
+      "category": "invalid",
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "buildings"},
+          "stat": "attack_damage",
+          "value": 0.5
+        }
+      ]
+    }
+  ],
+	"civilizations": [
+    {
+      "id": "InvalidAbilityUses",
+      "name_key": "invalid.civ.name",
+      "fallback_name": "错误能力次数",
+      "starting_resources": {"gold": 1, "wood": 1, "stone": 1, "food": 1},
+      "starting_buildings": [],
+      "core_health": 10,
+      "ability": {
+        "id": "invalid_ability",
+        "uses_per_wave": "1",
+        "effects": [
+          {"op": "heal_core", "value": 1}
+        ]
+      },
+      "visual": {"icon": ""}
+    }
+  ],
+  "localization": {}
+}

@@ -1,0 +1,68 @@
+{
+  "id": "test.additive_pack",
+  "version": 1,
+  "buildings": [
+    {
+      "id": "TestBeacon",
+      "name_key": "test.beacon.name",
+      "fallback_name": "Test Beacon",
+      "description_key": "test.beacon.description",
+      "fallback_description": "Fixture content used only by the automated loader test.",
+      "cost": {},
+      "health": 1,
+      "attack_damage": 0,
+      "attack_range": 0.0,
+      "attack_speed": 0.0,
+      "building_type": "SUPPORT",
+      "visual": {"texture": "", "icon": ""}
+    }
+  ],
+  "enemies": [
+    {
+      "id": "TestLocalizedBoss",
+      "name_key": "test.boss.name",
+      "fallback_name": "Test Boss",
+      "description_key": "test.boss.description",
+      "fallback_description": "Localized fallback mechanic.",
+      "health": 100,
+      "speed": 50.0,
+      "damage": 10,
+      "armor": 0,
+      "reward": {"gold": 1},
+      "is_boss": true,
+      "special": {}
+    }
+  ],
+  "waves": [
+    {
+      "wave_number": 11,
+      "name": "外部首领验证",
+      "is_boss": true,
+      "enemies": [
+        {"enemy_id": "TestLocalizedBoss", "count": 1, "spawn_delay": 1.0}
+      ],
+      "reward_choices_count": 3,
+      "reward_resources": {"gold": 1}
+    }
+  ],
+  "choices": [
+    {
+      "id": "TestGoldGrant",
+      "name": "测试资源选项",
+      "description": "验证外部内容选项通过白名单效果解释器执行。",
+      "category": "resource",
+      "one_time": true,
+      "effects": [
+        {"op": "add_resource", "resource": "gold", "value": 17}
+      ]
+    }
+  ],
+  "localization": {
+    "zh": {
+      "test.beacon.name": "测试信标",
+      "test.beacon.description": "仅用于自动化内容加载测试。",
+      "test.boss.name": "测试首领",
+      "test.boss.description": "本地化狂暴机制说明。"
+    }
+  }
+}

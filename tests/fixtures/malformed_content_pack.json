@@ -1,0 +1,54 @@
+{
+  "buildings": {
+    "invalid": "collection"
+  },
+  "enemies": [
+    42,
+    {
+      "id": {"invalid": true}
+    }
+  ],
+  "waves": [
+    {
+      "wave_number": 11,
+      "enemies": "invalid nested collection"
+    }
+  ],
+  "choices": [
+    {
+      "id": "InvalidOperation",
+      "name": "非法操作",
+      "category": "invalid",
+      "effects": [
+        {"op": "run_script", "path": "user://unsafe.gd"}
+      ]
+    },
+    {
+      "id": "EmptyEffects",
+      "name": "空效果",
+      "category": "invalid",
+      "effects": []
+    },
+    {
+      "id": "InvalidValue",
+      "name": "错误数值",
+      "category": "invalid",
+      "effects": [
+        {"op": "add_resource", "resource": "gold", "value": {"invalid": true}}
+      ]
+    }
+  ],
+  "civilizations": [
+    {
+      "id": "InvalidCivilization",
+      "starting_buildings": "invalid nested collection",
+      "ability": {"effects": []}
+    }
+  ],
+  "localization": {
+    "zh": "invalid locale",
+    "test": {
+      "test.invalid_value": 42
+    }
+  }
+}

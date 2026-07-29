@@ -2,318 +2,424 @@
   "choices": [
     {
       "id": "unlock_stone_thrower",
-      "name": "Stone Thrower Blueprint",
-      "description": "Unlock the Stone Thrower building for placement.",
+      "name": "投石器图纸",
+      "description": "解锁投石器：射速较慢，但能对重甲目标造成高额伤害。",
       "type": "BUILDING_UNLOCK",
       "category": "building",
       "one_time": true,
-      "effects": {"building_id": "StoneThrower"}
+      "civilizations": ["primitive"],
+      "effects": [{"op": "unlock_building", "building_id": "StoneThrower"}]
     },
     {
       "id": "unlock_hunter_trap",
-      "name": "Hunter's Knowledge",
-      "description": "Unlock the Hunter Trap building for placement.",
+      "name": "猎人的经验",
+      "description": "解锁猎人陷阱：部署在拦截位，直接伤害经过的敌人。",
       "type": "BUILDING_UNLOCK",
       "category": "building",
       "one_time": true,
-      "effects": {"building_id": "HunterTrap"}
+      "civilizations": ["primitive"],
+      "effects": [{"op": "unlock_building", "building_id": "HunterTrap"}]
     },
     {
       "id": "unlock_healing_hut",
-      "name": "Shaman's Blessing",
-      "description": "Unlock the Healing Hut support building.",
+      "name": "萨满祝祷",
+      "description": "解锁疗愈棚：持续修复附近受损建筑。",
       "type": "BUILDING_UNLOCK",
       "category": "building",
       "one_time": true,
-      "effects": {"building_id": "HealingHut"}
+      "civilizations": ["primitive"],
+      "min_wave": 5,
+      "effects": [{"op": "unlock_building", "building_id": "HealingHut"}]
     },
     {
       "id": "unlock_food_gatherer",
-      "name": "Foraging Techniques",
-      "description": "Unlock the Food Gatherer resource building.",
+      "name": "采集技巧",
+      "description": "解锁采集营地：每波稳定产出食物。",
       "type": "BUILDING_UNLOCK",
       "category": "building",
       "one_time": true,
-      "effects": {"building_id": "FoodGatherer"}
+      "civilizations": ["primitive"],
+      "effects": [{"op": "unlock_building", "building_id": "FoodGatherer"}]
     },
     {
       "id": "unlock_lumber_mill",
-      "name": "Sawmill Design",
-      "description": "Unlock the Lumber Mill resource building.",
+      "name": "木工结构",
+      "description": "解锁木工作坊：每波稳定产出木材。",
       "type": "BUILDING_UNLOCK",
       "category": "building",
       "one_time": true,
-      "effects": {"building_id": "LumberMill"}
+      "civilizations": ["primitive"],
+      "effects": [{"op": "unlock_building", "building_id": "LumberMill"}]
     },
     {
       "id": "unlock_barricade",
-      "name": "Reinforced Walls",
-      "description": "Unlock the Barricade defensive building.",
+      "name": "加固工法",
+      "description": "解锁石制路障：比木栅墙更耐久的拦截建筑。",
       "type": "BUILDING_UNLOCK",
       "category": "building",
       "one_time": true,
-      "effects": {"building_id": "Barricade"}
+      "civilizations": ["primitive"],
+      "min_wave": 5,
+      "effects": [{"op": "unlock_building", "building_id": "Barricade"}]
     },
     {
       "id": "gold_bonus_small",
-      "name": "Found Gold Vein",
-      "description": "Gain 30 gold immediately.",
+      "name": "浅层金脉",
+      "description": "立即获得 30 金。",
       "type": "RESOURCE_BONUS",
       "category": "resource",
       "one_time": false,
-      "effects": {"gold": 30}
+      "effects": [{"op": "add_resource", "resource": "gold", "value": 30}]
     },
     {
       "id": "gold_bonus_large",
-      "name": "Ancient Treasury",
-      "description": "Gain 60 gold immediately.",
+      "name": "古老藏库",
+      "description": "立即获得 60 金。",
       "type": "RESOURCE_BONUS",
       "category": "resource",
       "one_time": false,
-      "effects": {"gold": 60}
+      "effects": [{"op": "add_resource", "resource": "gold", "value": 60}]
     },
     {
       "id": "wood_bonus_small",
-      "name": "Abundant Forest",
-      "description": "Gain 25 wood immediately.",
+      "name": "丰茂林地",
+      "description": "立即获得 25 木。",
       "type": "RESOURCE_BONUS",
       "category": "resource",
       "one_time": false,
-      "effects": {"wood": 25}
+      "effects": [{"op": "add_resource", "resource": "wood", "value": 25}]
     },
     {
       "id": "wood_bonus_large",
-      "name": "Lumber Stockpile",
-      "description": "Gain 50 wood immediately.",
+      "name": "木材储备",
+      "description": "立即获得 50 木。",
       "type": "RESOURCE_BONUS",
       "category": "resource",
       "one_time": false,
-      "effects": {"wood": 50}
+      "effects": [{"op": "add_resource", "resource": "wood", "value": 50}]
     },
     {
       "id": "stone_bonus_small",
-      "name": "Quarry Discovery",
-      "description": "Gain 20 stone immediately.",
+      "name": "发现石场",
+      "description": "立即获得 20 石。",
       "type": "RESOURCE_BONUS",
       "category": "resource",
       "one_time": false,
-      "effects": {"stone": 20}
+      "effects": [{"op": "add_resource", "resource": "stone", "value": 20}]
     },
     {
       "id": "stone_bonus_large",
-      "name": "Mountain Cache",
-      "description": "Gain 40 stone immediately.",
+      "name": "山中石库",
+      "description": "立即获得 40 石。",
       "type": "RESOURCE_BONUS",
       "category": "resource",
       "one_time": false,
-      "effects": {"stone": 40}
+      "effects": [{"op": "add_resource", "resource": "stone", "value": 40}]
     },
     {
       "id": "food_bonus",
-      "name": "Bountiful Harvest",
-      "description": "Gain 30 food immediately.",
+      "name": "丰收",
+      "description": "立即获得 30 食。",
       "type": "RESOURCE_BONUS",
       "category": "resource",
       "one_time": false,
-      "effects": {"food": 30}
+      "effects": [{"op": "add_resource", "resource": "food", "value": 30}]
     },
     {
       "id": "multi_resource_bonus",
-      "name": "Trade Caravan",
-      "description": "Gain 15 of each resource.",
+      "name": "贸易车队",
+      "description": "立即获得金、木、石、食各 15。",
       "type": "RESOURCE_BONUS",
       "category": "resource",
       "one_time": false,
-      "effects": {"gold": 15, "wood": 15, "stone": 15, "food": 15}
+      "effects": [
+        {"op": "add_resource", "resource": "gold", "value": 15},
+        {"op": "add_resource", "resource": "wood", "value": 15},
+        {"op": "add_resource", "resource": "stone", "value": 15},
+        {"op": "add_resource", "resource": "food", "value": 15}
+      ]
     },
     {
       "id": "building_damage_up_1",
-      "name": "Sharpened Arrows",
-      "description": "All buildings gain +3 attack damage.",
+      "name": "磨利箭簇",
+      "description": "所有攻击建筑获得 +3 伤害。",
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "buildings", "stat": "attack_damage", "value": 3}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "buildings"},
+          "stat": "attack_damage",
+          "value": 3
+        }
+      ]
     },
     {
       "id": "building_damage_up_2",
-      "name": "Forged Weapons",
-      "description": "All buildings gain +5 attack damage.",
+      "name": "锻造兵器",
+      "description": "所有攻击建筑获得 +5 伤害。",
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "buildings", "stat": "attack_damage", "value": 5}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "buildings"},
+          "stat": "attack_damage",
+          "value": 5
+        }
+      ]
     },
     {
       "id": "building_range_up_1",
-      "name": "Eagle Eyes",
-      "description": "All buildings gain +1 attack range.",
+      "name": "鹰眼",
+      "description": "所有攻击建筑获得 +1 格射程。",
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "buildings", "stat": "attack_range", "value": 1}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "buildings"},
+          "stat": "attack_range",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "building_range_up_2",
-      "name": "Far Sight",
-      "description": "All buildings gain +2 attack range.",
+      "name": "远眺",
+      "description": "所有攻击建筑获得 +2 格射程。",
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "buildings", "stat": "attack_range", "value": 2}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "buildings"},
+          "stat": "attack_range",
+          "value": 2
+        }
+      ]
     },
     {
       "id": "building_speed_up_1",
-      "name": "Rapid Fire",
-      "description": "All buildings gain +0.3 attack speed.",
+      "name": "快速射击",
+      "description": "所有攻击建筑获得 +0.3 攻速。",
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "buildings", "stat": "attack_speed", "value": 0.3}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "buildings"},
+          "stat": "attack_speed",
+          "value": 0.3
+        }
+      ]
     },
     {
       "id": "building_health_up_1",
-      "name": "Reinforced Foundations",
-      "description": "All buildings gain +30 max health.",
+      "name": "加固地基",
+      "description": "所有建筑获得 +30 最大生命，并恢复同等生命。",
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "buildings", "stat": "health", "value": 30}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "buildings"},
+          "stat": "health",
+          "value": 30
+        }
+      ]
     },
     {
       "id": "building_health_up_2",
-      "name": "Stone Foundations",
-      "description": "All buildings gain +60 max health.",
+      "name": "石砌地基",
+      "description": "所有建筑获得 +60 最大生命，并恢复同等生命。",
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "buildings", "stat": "health", "value": 60}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "buildings"},
+          "stat": "health",
+          "value": 60
+        }
+      ]
     },
     {
       "id": "core_health_up_1",
-      "name": "Fortified Core",
-      "description": "Civilization Core gains +50 max health.",
+      "name": "加固文明核心",
+      "description": "文明核心获得 +50 最大生命，并恢复同等生命。",
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "core", "stat": "max_health", "value": 50}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "core"},
+          "stat": "max_health",
+          "value": 50
+        }
+      ]
     },
     {
       "id": "core_health_up_2",
-      "name": "Ancient Wards",
-      "description": "Civilization Core gains +100 max health.",
+      "name": "古老守护",
+      "description": "文明核心获得 +100 最大生命，并恢复同等生命。",
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "core", "stat": "max_health", "value": 100}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "core"},
+          "stat": "max_health",
+          "value": 100
+        }
+      ]
     },
     {
       "id": "tech_double_shot",
-      "name": "Double Shot",
-      "description": "Watch Towers have a 25% chance to fire twice.",
+      "name": "连发",
+      "description": "瞭望塔每次攻击有 25% 概率追加一次射击。",
       "type": "TECH_UNLOCK",
       "category": "tech",
       "one_time": true,
-      "effects": {"tech_id": "double_shot"}
+      "civilizations": ["primitive"],
+      "requires_buildings": ["WatchTower"],
+      "effects": [{"op": "unlock_tech", "tech_id": "double_shot"}]
     },
     {
       "id": "tech_poison_arrows",
-      "name": "Poison Arrows",
-      "description": "All arrow attacks deal 2 extra damage over time.",
+      "name": "淬毒箭",
+      "description": "所有箭塔攻击额外造成 2 点伤害。",
       "type": "TECH_UNLOCK",
       "category": "tech",
       "one_time": true,
-      "effects": {"tech_id": "poison_arrows"}
+      "civilizations": ["primitive"],
+      "requires_buildings": ["WatchTower"],
+      "effects": [{"op": "unlock_tech", "tech_id": "poison_arrows"}]
     },
     {
       "id": "tech_splash_damage",
-      "name": "Explosive Stones",
-      "description": "Stone Throwers deal splash damage to nearby enemies.",
+      "name": "爆裂石弹",
+      "description": "投石器对目标附近敌人造成 50% 溅射伤害。",
       "type": "TECH_UNLOCK",
       "category": "tech",
       "one_time": true,
-      "effects": {"tech_id": "splash_damage"}
+      "civilizations": ["primitive"],
+      "requires_buildings": ["StoneThrower"],
+      "effects": [{"op": "unlock_tech", "tech_id": "splash_damage"}]
     },
     {
       "id": "tech_trap_slow",
-      "name": "Sticky Traps",
-      "description": "Hunter Traps slow enemies by 50% for 3 seconds.",
+      "name": "黏滞陷阱",
+      "description": "猎人陷阱使命中敌人减速 50%，持续 3 秒。",
       "type": "TECH_UNLOCK",
       "category": "tech",
       "one_time": true,
-      "effects": {"tech_id": "trap_slow"}
+      "civilizations": ["primitive"],
+      "requires_buildings": ["HunterTrap"],
+      "effects": [{"op": "unlock_tech", "tech_id": "trap_slow"}]
     },
     {
       "id": "tech_resource_gen",
-      "name": "Efficient Gathering",
-      "description": "Resource buildings generate 50% more resources.",
+      "name": "高效采集",
+      "description": "所有产能建筑的每波产出提高 50%。",
       "type": "TECH_UNLOCK",
       "category": "tech",
       "one_time": true,
-      "effects": {"tech_id": "efficient_gathering"}
+      "effects": [{"op": "unlock_tech", "tech_id": "efficient_gathering"}]
     },
     {
       "id": "special_heal_core",
-      "name": "Divine Restoration",
-      "description": "Immediately heal the Civilization Core for 100 HP.",
+      "name": "文明复苏",
+      "description": "立即恢复文明核心 100 点生命。",
       "type": "SPECIAL_ABILITY",
       "category": "special",
       "one_time": false,
-      "effects": {"ability_type": "heal_core", "amount": 100}
+      "effects": [{"op": "heal_core", "value": 100}]
     },
     {
       "id": "special_damage_all",
-      "name": "Lightning Storm",
-      "description": "Deal 25 damage to all currently active enemies.",
+      "name": "雷暴",
+      "description": "对所有存活敌人造成 25 点伤害。",
       "type": "SPECIAL_ABILITY",
       "category": "special",
       "one_time": false,
-      "effects": {"ability_type": "damage_all_enemies", "amount": 25}
+      "enabled": false,
+      "effects": [{"op": "damage_all_enemies", "value": 25}]
     },
     {
       "id": "special_heal_core_small",
-      "name": "Nature's Touch",
-      "description": "Heal the Civilization Core for 50 HP.",
+      "name": "自然抚慰",
+      "description": "立即恢复文明核心 50 点生命。",
       "type": "SPECIAL_ABILITY",
       "category": "special",
       "one_time": false,
-      "effects": {"ability_type": "heal_core", "amount": 50}
+      "effects": [{"op": "heal_core", "value": 50}]
     },
     {
       "id": "resource_wood_gen",
-      "name": "Woodcutter Camp",
-      "description": "Gain 8 wood at the start of each wave.",
+      "name": "伐木营地",
+      "description": "每波开始时获得 8 木。",
       "type": "STAT_UPGRADE",
       "category": "resource_gen",
       "one_time": false,
-      "effects": {"target": "resources", "stat": "wood", "value": 8}
+      "effects": [{"op": "grant_per_wave", "resource": "wood", "value": 8}]
     },
     {
       "id": "resource_gold_gen",
-      "name": "Tax Collector",
-      "description": "Gain 10 gold at the start of each wave.",
+      "name": "征收制度",
+      "description": "每波开始时获得 10 金。",
       "type": "STAT_UPGRADE",
       "category": "resource_gen",
       "one_time": false,
-      "effects": {"target": "resources", "stat": "gold", "value": 10}
+      "effects": [{"op": "grant_per_wave", "resource": "gold", "value": 10}]
     },
     {
       "id": "resource_stone_gen",
-      "name": "Stone Quarry Rights",
-      "description": "Gain 6 stone at the start of each wave.",
+      "name": "石场开采权",
+      "description": "每波开始时获得 6 石。",
       "type": "STAT_UPGRADE",
       "category": "resource_gen",
       "one_time": false,
-      "effects": {"target": "resources", "stat": "stone", "value": 6}
+      "effects": [{"op": "grant_per_wave", "resource": "stone", "value": 6}]
     },
     {
       "id": "resource_food_gen",
-      "name": "Hunting Grounds",
-      "description": "Gain 8 food at the start of each wave.",
+      "name": "狩猎领地",
+      "description": "每波开始时获得 8 食。",
       "type": "STAT_UPGRADE",
       "category": "resource_gen",
       "one_time": false,
-      "effects": {"target": "resources", "stat": "food", "value": 8}
+      "effects": [{"op": "grant_per_wave", "resource": "food", "value": 8}]
+    },
+    {
+      "id": "unlock_gear_cannon",
+      "name": "重炮图纸",
+      "description": "解锁齿轮重炮：高伤害、低射速，擅长处理重甲目标。",
+      "type": "BUILDING_UNLOCK",
+      "category": "building",
+      "one_time": true,
+      "civilizations": ["industrial"],
+      "min_wave": 5,
+      "effects": [{"op": "unlock_building", "building_id": "GearCannon"}]
+    },
+    {
+      "id": "unlock_repair_depot",
+      "name": "维修规程",
+      "description": "解锁维修站：持续修复附近的受损建筑。",
+      "type": "BUILDING_UNLOCK",
+      "category": "building",
+      "one_time": true,
+      "civilizations": ["industrial"],
+      "effects": [{"op": "unlock_building", "building_id": "RepairDepot"}]
     }
   ]
 }

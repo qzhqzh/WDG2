@@ -118,6 +118,13 @@ func clear_all_enemies() -> void:
 	active_enemies.clear()
 
 
+func reset() -> void:
+	clear_all_enemies()
+	path_points.clear()
+	astar.clear()
+	enemy_container = null
+
+
 func set_enemy_container(container: Node2D) -> void:
 	enemy_container = container
 
@@ -142,6 +149,8 @@ func _create_enemy_node(enemy_id: String, config: Dictionary) -> Node2D:
 	enemy.damage = config.get("damage", 10)
 	enemy.armor = config.get("armor", 0)
 	enemy.reward_gold = config.get("reward", {}).get("gold", 10)
+	enemy.special = config.get("special", {}).duplicate(true)
+	enemy.is_boss = config.get("is_boss", false)
 	enemy.path_points = path_points.duplicate()
 	enemy.current_path_index = 0
 	enemy.name = enemy_id + "_" + str(active_enemies.size())

@@ -34,4 +34,4 @@ size_flags_vertical = 3
 
 [node name="StartWaveButton" type="Button" parent="PanelContainer/VBoxContainer"]
 layout_mode = 2
-text = "Start Wave"
+text = "开始第 1 波"

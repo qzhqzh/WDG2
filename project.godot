@@ -13,6 +13,8 @@ config/features=PackedStringArray("4.3", "GL Compatibility")
 [autoload]
 
 ConfigSystem="*res://scripts/systems/config_system.gd"
+SettingsSystem="*res://scripts/systems/settings_system.gd"
+RunSession="*res://scripts/systems/run_session.gd"
 GameFlow="*res://scripts/systems/game_flow.gd"
 GridMapSystem="*res://scripts/systems/grid_map_system.gd"
 ResourceSystem="*res://scripts/systems/resource_system.gd"
@@ -20,6 +22,7 @@ BuildingSystem="*res://scripts/systems/building_system.gd"
 EnemySystem="*res://scripts/systems/enemy_system.gd"
 WaveSystem="*res://scripts/systems/wave_system.gd"
 CombatSystem="*res://scripts/systems/combat_system.gd"
+EffectSystem="*res://scripts/systems/effect_system.gd"
 RogueChoiceSystem="*res://scripts/systems/rogue_choice_system.gd"
 CivilizationStageSystem="*res://scripts/systems/civilization_stage_system.gd"
 

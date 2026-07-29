@@ -84,6 +84,11 @@ func reset_resources() -> void:
 		resource_changed.emit(type, resources[type])
 
 
+func configure_starting_resources(values: Dictionary) -> void:
+	starting_resources = values.duplicate(true)
+	reset_resources()
+
+
 func add_wave_reward(reward: Dictionary) -> void:
 	for type in reward.keys():
 		add_resource(type, reward[type])
