@@ -7,15 +7,18 @@ signal effect_applied(operation: String, affected_count: int)
 
 
 func apply_effects(effects: Array) -> bool:
-	var all_effects_applied := true
+	if effects.is_empty():
+		push_warning("EffectSystem: At least one effect is required")
+		return false
 	for raw_effect in effects:
-		if not raw_effect is Dictionary:
-			push_warning("EffectSystem: Effect entry must be an object")
-			all_effects_applied = false
-			continue
-		if not apply_effect(raw_effect):
-			all_effects_applied = false
-	return all_effects_applied
+		var error_message := ConfigSystem.get_effect_validation_error(raw_effect)
+		if not error_message.is_empty():
+			push_warning("EffectSystem: " + error_message)
+			return false
+	for effect in effects:
+		if not apply_effect(effect):
+			return false
+	return true
 
 
 func apply_effect(effect: Dictionary) -> bool:

@@ -17,6 +17,22 @@
       "visual": {"texture": "", "icon": ""}
     }
   ],
+  "enemies": [
+    {
+      "id": "TestLocalizedBoss",
+      "name_key": "test.boss.name",
+      "fallback_name": "Test Boss",
+      "description_key": "test.boss.description",
+      "fallback_description": "Localized fallback mechanic.",
+      "health": 100,
+      "speed": 50.0,
+      "damage": 10,
+      "armor": 0,
+      "reward": {"gold": 1},
+      "is_boss": true,
+      "special": {}
+    }
+  ],
   "choices": [
     {
       "id": "TestGoldGrant",
@@ -32,7 +48,9 @@
   "localization": {
     "zh": {
       "test.beacon.name": "测试信标",
-      "test.beacon.description": "仅用于自动化内容加载测试。"
+      "test.beacon.description": "仅用于自动化内容加载测试。",
+      "test.boss.name": "测试首领",
+      "test.boss.description": "本地化狂暴机制说明。"
     }
   }
 }

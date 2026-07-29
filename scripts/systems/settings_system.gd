@@ -7,6 +7,8 @@ const SETTINGS_PATH := "user://settings.json"
 const SETTINGS_TEMP_PATH := "user://settings.json.tmp"
 
 var reduced_motion: bool = true
+var settings_path: String = SETTINGS_PATH
+var settings_temp_path: String = SETTINGS_TEMP_PATH
 
 
 func _ready() -> void:
@@ -22,9 +24,9 @@ func set_reduced_motion(enabled: bool) -> void:
 
 
 func _load_settings() -> void:
-	if not FileAccess.file_exists(SETTINGS_PATH):
+	if not FileAccess.file_exists(settings_path):
 		return
-	var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
+	var file := FileAccess.open(settings_path, FileAccess.READ)
 	if file == null:
 		return
 	var json := JSON.new()
@@ -35,7 +37,7 @@ func _load_settings() -> void:
 
 
 func _save_settings() -> void:
-	var file := FileAccess.open(SETTINGS_TEMP_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(settings_temp_path, FileAccess.WRITE)
 	if file == null:
 		push_warning("SettingsSystem: Could not save user settings")
 		return
@@ -43,9 +45,9 @@ func _save_settings() -> void:
 	file.flush()
 	file.close()
 	var error := DirAccess.rename_absolute(
-		ProjectSettings.globalize_path(SETTINGS_TEMP_PATH),
-		ProjectSettings.globalize_path(SETTINGS_PATH)
+		ProjectSettings.globalize_path(settings_temp_path),
+		ProjectSettings.globalize_path(settings_path)
 	)
 	if error != OK:
 		push_warning("SettingsSystem: Could not replace user settings")
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS_TEMP_PATH))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(settings_temp_path))

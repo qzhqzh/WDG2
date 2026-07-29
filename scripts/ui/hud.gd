@@ -104,7 +104,7 @@ func _get_boss_mechanic(wave_config: Dictionary) -> String:
 	for group in wave_config.get("enemies", []):
 		var enemy := ConfigSystem.get_enemy_config(group.get("enemy_id", ""))
 		if enemy.get("is_boss", false):
-			return "\n机制  " + enemy.get("description", "未知")
+			return "\n机制  " + ConfigSystem.get_content_description(enemy)
 	return "\n机制  未知"
 
 

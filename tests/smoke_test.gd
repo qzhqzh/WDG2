@@ -1,6 +1,7 @@
 extends Node
 
 var failures: Array[String] = []
+var test_storage_root: String = ""
 
 
 func _ready() -> void:
@@ -9,6 +10,8 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	_setup_test_storage()
+	ConfigSystem.reload_configs()
 	_expect(ConfigSystem.validation_errors.is_empty(), "content validation should pass")
 	_expect(ConfigSystem.get_civilizations().size() == 2, "two civilizations should load")
 	_expect(
@@ -78,6 +81,7 @@ func _run() -> void:
 	_expect(BuildingSystem.active_buildings.is_empty(), "reset should clear buildings")
 	_expect(not get_tree().paused, "reset should clear pause state")
 
+	_cleanup_test_storage()
 	if failures.is_empty():
 		print("WDG2_SMOKE_OK")
 		get_tree().quit(0)
@@ -88,7 +92,7 @@ func _run() -> void:
 
 
 func _assert_external_pack_loading() -> void:
-	var pack_directory := ConfigSystem.EXTERNAL_PACKS_DIR
+	var pack_directory := ConfigSystem.external_json_packs_dir
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(pack_directory))
 	var additive_name := "__wdg2_test_additive.json"
 	var malformed_name := "__wdg2_test_malformed.json"
@@ -131,6 +135,37 @@ func _assert_external_pack_loading() -> void:
 		_has_config_error("uses unsupported effect run_script"),
 		"unsupported external choice operations should block content validation"
 	)
+	_expect(
+		_has_config_error("entry 1 id must be a non-empty string"),
+		"nested content ids should be type checked before indexing"
+	)
+	_expect(
+		_has_config_error("field 'waves' entry 0 enemies must be an array"),
+		"nested wave groups should be isolated before semantic validation"
+	)
+	_expect(
+		_has_config_error("starting_buildings must be an array"),
+		"nested civilization fields should be type checked"
+	)
+	_expect(
+		_has_config_error("effects must contain at least one operation"),
+		"enabled external choices should require at least one effect"
+	)
+	_expect(
+		_has_config_error("add_resource value must be a positive number"),
+		"effect values should be type and range checked"
+	)
+	var test_hud := HUD.new()
+	_expect(
+		"本地化狂暴机制说明" in test_hud._get_boss_mechanic(
+			{
+				"is_boss": true,
+				"enemies": [{"enemy_id": "TestLocalizedBoss"}]
+			}
+		),
+		"external boss previews should resolve localized mechanic text"
+	)
+	test_hud.free()
 	RogueChoiceSystem.reset()
 	var gold_before := ResourceSystem.get_resource("gold")
 	var external_choice := _find_choice("TestGoldGrant")
@@ -152,6 +187,21 @@ func _assert_external_pack_loading() -> void:
 	_expect(
 		RogueChoiceSystem.get_chosen_history().size() == history_size,
 		"failed choice effects should not mutate choice history"
+	)
+	var invalid_value_choice := _find_choice("InvalidValue")
+	var gold_before_invalid := ResourceSystem.get_resource("gold")
+	_expect(
+		not RogueChoiceSystem.apply_choice(invalid_value_choice),
+		"wrongly typed supported effects should fail before execution"
+	)
+	_expect(
+		ResourceSystem.get_resource("gold") == gold_before_invalid
+		and RogueChoiceSystem.get_chosen_history().size() == history_size,
+		"failed effect preflight should leave resources and history unchanged"
+	)
+	_expect(
+		not RogueChoiceSystem.apply_choice(_find_choice("EmptyEffects")),
+		"empty effect lists should not be recorded as successful choices"
 	)
 	_remove_user_file(pack_directory.path_join(additive_name))
 	_remove_user_file(pack_directory.path_join(malformed_name))
@@ -196,9 +246,7 @@ func _assert_world_pauses() -> void:
 
 
 func _assert_settings_persistence() -> void:
-	var settings_path := SettingsSystem.SETTINGS_PATH
-	var settings_existed := FileAccess.file_exists(settings_path)
-	var original_text := _read_text(settings_path) if settings_existed else ""
+	var settings_path := SettingsSystem.settings_path
 	var original_value: bool = SettingsSystem.reduced_motion
 	_write_text(settings_path, JSON.stringify({"reduced_motion": "invalid"}))
 	SettingsSystem.reduced_motion = false
@@ -218,14 +266,39 @@ func _assert_settings_persistence() -> void:
 		"settings should survive repeated atomic replacements as typed JSON"
 	)
 	_expect(
-		not FileAccess.file_exists(SettingsSystem.SETTINGS_TEMP_PATH),
+		not FileAccess.file_exists(SettingsSystem.settings_temp_path),
 		"successful settings writes should not leave a temporary file"
 	)
-	if settings_existed:
-		_write_text(settings_path, original_text)
-	else:
-		_remove_user_file(settings_path)
+	_remove_user_file(settings_path)
 	SettingsSystem.reduced_motion = original_value
+
+
+func _setup_test_storage() -> void:
+	test_storage_root = _get_temp_directory().path_join(
+		"wdg2-tests-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	)
+	ConfigSystem.external_json_packs_dir = test_storage_root.path_join("content_packs")
+	SettingsSystem.settings_path = test_storage_root.path_join("settings.json")
+	SettingsSystem.settings_temp_path = test_storage_root.path_join("settings.json.tmp")
+	DirAccess.make_dir_recursive_absolute(ConfigSystem.external_json_packs_dir)
+
+
+func _get_temp_directory() -> String:
+	for environment_name in ["TMPDIR", "TEMP", "TMP"]:
+		var path := OS.get_environment(environment_name)
+		if not path.is_empty():
+			return path
+	return ProjectSettings.globalize_path("user://").path_join("test_temp")
+
+
+func _cleanup_test_storage() -> void:
+	_remove_user_file(SettingsSystem.settings_path)
+	_remove_user_file(SettingsSystem.settings_temp_path)
+	DirAccess.remove_absolute(ConfigSystem.external_json_packs_dir)
+	DirAccess.remove_absolute(test_storage_root)
+	ConfigSystem.external_json_packs_dir = ConfigSystem.EXTERNAL_PACKS_DIR
+	SettingsSystem.settings_path = SettingsSystem.SETTINGS_PATH
+	SettingsSystem.settings_temp_path = SettingsSystem.SETTINGS_TEMP_PATH
 
 
 func _copy_fixture(source_path: String, destination_path: String) -> void:

@@ -30,6 +30,7 @@ var _localization_config: Dictionary = {}
 var _indexes: Dictionary = {}
 var validation_errors: Array[String] = []
 var active_locale: String = "zh"
+var external_json_packs_dir: String = EXTERNAL_PACKS_DIR
 
 
 func _init() -> void:
@@ -195,7 +196,11 @@ func _index_collection(items: Array, kind: String) -> Dictionary:
 			_record_error("%s entry is not an object" % kind.capitalize())
 			continue
 		var item: Dictionary = raw_item
-		var content_id: String = item.get("id", "")
+		var raw_content_id = item.get("id", "")
+		if not raw_content_id is String:
+			_record_error("%s entry id must be a string" % kind.capitalize())
+			continue
+		var content_id: String = raw_content_id
 		if content_id.is_empty():
 			_record_error("%s entry has no id" % kind.capitalize())
 		elif result.has(content_id):
@@ -215,7 +220,8 @@ func _validate_content() -> void:
 				)
 		_validate_effects(
 			civilization.get("ability", {}).get("effects", []),
-			"Civilization %s" % civilization.get("id", "?")
+			"Civilization %s" % civilization.get("id", "?"),
+			true
 		)
 
 	var waves: Array = _waves_config.get("waves", [])
@@ -230,7 +236,9 @@ func _validate_content() -> void:
 
 	for choice in get_roguelike_choices():
 		_validate_effects(
-			choice.get("effects", []), "Choice %s" % choice.get("id", "?")
+			choice.get("effects", []),
+			"Choice %s" % choice.get("id", "?"),
+			choice.get("enabled", true)
 		)
 
 	for error_message in validation_errors:
@@ -242,52 +250,95 @@ func _record_error(message: String) -> void:
 		validation_errors.append(message)
 
 
-func _validate_effects(raw_effects, owner: String) -> void:
+func _validate_effects(raw_effects, owner: String, require_effect: bool) -> void:
 	if not raw_effects is Array:
 		_record_error("%s effects must be an array" % owner)
 		return
+	if require_effect and raw_effects.is_empty():
+		_record_error("%s effects must contain at least one operation" % owner)
+		return
 	for effect_index in range(raw_effects.size()):
-		if not raw_effects[effect_index] is Dictionary:
-			_record_error("%s effect %d must be an object" % [owner, effect_index])
-			continue
-		var effect: Dictionary = raw_effects[effect_index]
-		var operation: String = effect.get("op", "")
-		if operation not in SUPPORTED_EFFECT_OPERATIONS:
-			_record_error("%s uses unsupported effect %s" % [owner, operation])
-			continue
-		match operation:
-			"unlock_building":
-				var building_id: String = effect.get("building_id", "")
-				if building_id.is_empty() or get_building_config(building_id).is_empty():
-					_record_error(
-						"%s references missing building %s" % [owner, building_id]
-					)
-			"add_resource", "grant_per_wave":
-				var resource_type: String = effect.get("resource", "")
-				if resource_type not in RESOURCE_TYPES:
-					_record_error(
-						"%s references unknown resource %s" % [owner, resource_type]
-					)
-			"add_stat":
-				_validate_stat_effect(effect, owner)
-			"unlock_tech":
-				if String(effect.get("tech_id", "")).is_empty():
-					_record_error("%s has an empty tech id" % owner)
+		var error_message := get_effect_validation_error(raw_effects[effect_index])
+		if not error_message.is_empty():
+			_record_error("%s %s" % [owner, error_message])
 
 
-func _validate_stat_effect(effect: Dictionary, owner: String) -> void:
+func get_effect_validation_error(raw_effect) -> String:
+	if not raw_effect is Dictionary:
+		return "effect must be an object"
+	var effect: Dictionary = raw_effect
+	var raw_operation = effect.get("op", "")
+	if not raw_operation is String or raw_operation not in SUPPORTED_EFFECT_OPERATIONS:
+		return "uses unsupported effect %s" % str(raw_operation)
+	var operation: String = raw_operation
+	match operation:
+		"unlock_building":
+			var raw_building_id = effect.get("building_id", "")
+			if (
+				not raw_building_id is String
+				or raw_building_id.is_empty()
+				or get_building_config(raw_building_id).is_empty()
+			):
+				return "references missing building %s" % str(raw_building_id)
+		"add_resource", "grant_per_wave":
+			var raw_resource = effect.get("resource", "")
+			if not raw_resource is String or raw_resource not in RESOURCE_TYPES:
+				return "references unknown resource %s" % str(raw_resource)
+			if not _is_positive_number(effect.get("value")):
+				return "%s value must be a positive number" % operation
+		"add_stat":
+			var stat_error := _get_stat_effect_error(effect)
+			if not stat_error.is_empty():
+				return stat_error
+		"heal_core", "heal_all_buildings", "damage_all_enemies":
+			if not _is_positive_number(effect.get("value")):
+				return "%s value must be a positive number" % operation
+		"slow_all_enemies":
+			var multiplier = effect.get("multiplier")
+			if (
+				not _is_number(multiplier)
+				or float(multiplier) <= 0.0
+				or float(multiplier) > 1.0
+			):
+				return "slow_all_enemies multiplier must be within (0, 1]"
+			if not _is_positive_number(effect.get("duration")):
+				return "slow_all_enemies duration must be a positive number"
+		"unlock_tech":
+			var raw_tech_id = effect.get("tech_id", "")
+			if not raw_tech_id is String or raw_tech_id.is_empty():
+				return "has an empty tech id"
+	return ""
+
+
+func _get_stat_effect_error(effect: Dictionary) -> String:
 	var raw_target = effect.get("target", {})
 	if not raw_target is Dictionary:
-		_record_error("%s add_stat target must be an object" % owner)
-		return
-	var scope: String = raw_target.get("scope", "")
-	var stat: String = effect.get("stat", "")
+		return "add_stat target must be an object"
+	var raw_scope = raw_target.get("scope", "")
+	var raw_stat = effect.get("stat", "")
+	if not raw_scope is String or not raw_stat is String:
+		return "add_stat scope and stat must be strings"
 	var allowed_stats := {
 		"buildings": ["attack_damage", "attack_range", "attack_speed", "health"],
 		"core": ["max_health"]
 	}
-	if scope not in allowed_stats or stat not in allowed_stats[scope]:
-		_record_error("%s uses unsupported stat target %s.%s" % [owner, scope, stat])
+	if raw_scope not in allowed_stats or raw_stat not in allowed_stats[raw_scope]:
+		return "uses unsupported stat target %s.%s" % [raw_scope, raw_stat]
+	if not _is_positive_number(effect.get("value")):
+		return "add_stat value must be a positive number"
+	return ""
+
+
+func _is_number(value) -> bool:
+	return value is int or value is float
+
+
+func _is_positive_number(value) -> bool:
+	return _is_number(value) and float(value) > 0.0
+
+
+func _is_integer_number(value) -> bool:
+	return _is_number(value) and floorf(float(value)) == float(value)
 
 
 func _mount_external_resource_packs() -> void:
@@ -306,7 +357,7 @@ func _mount_external_resource_packs() -> void:
 
 
 func _load_external_json_packs() -> void:
-	var directory := DirAccess.open(EXTERNAL_PACKS_DIR)
+	var directory := DirAccess.open(external_json_packs_dir)
 	if directory == null:
 		return
 	var files := directory.get_files()
@@ -314,7 +365,7 @@ func _load_external_json_packs() -> void:
 	for file_name in files:
 		if file_name.get_extension().to_lower() != "json":
 			continue
-		var pack := load_config(EXTERNAL_PACKS_DIR.path_join(file_name))
+		var pack := load_config(external_json_packs_dir.path_join(file_name))
 		_merge_content_pack(pack, file_name)
 
 
@@ -344,11 +395,10 @@ func _merge_content_pack(pack: Dictionary, source_name: String = "content pack")
 		var existing: Array = raw_existing
 		var valid_additions: Array = []
 		for entry_index in range(additions.size()):
-			if not additions[entry_index] is Dictionary:
-				_record_error(
-					"%s field '%s' entry %d must be an object"
-					% [source_name, collection_name, entry_index]
-				)
+			var entry_owner := "%s field '%s' entry %d" % [
+				source_name, collection_name, entry_index
+			]
+			if not _is_valid_pack_entry(collection_name, additions[entry_index], entry_owner):
 				continue
 			valid_additions.append(additions[entry_index])
 		existing.append_array(valid_additions)
@@ -387,3 +437,176 @@ func _merge_content_pack(pack: Dictionary, source_name: String = "content pack")
 		entries.merge(valid_entries, false)
 		locales[locale] = entries
 	_localization_config["locales"] = locales
+
+
+func _is_valid_pack_entry(collection_name: String, raw_entry, owner: String) -> bool:
+	if not raw_entry is Dictionary:
+		_record_error("%s must be an object" % owner)
+		return false
+	var entry: Dictionary = raw_entry
+	if collection_name != "waves" and not _has_non_empty_string(entry, "id", owner):
+		return false
+	match collection_name:
+		"buildings":
+			return (
+				_validate_optional_numeric_dictionary(entry, "cost", owner)
+				and _validate_optional_dictionary(entry, "special", owner)
+				and _validate_optional_dictionary(entry, "visual", owner)
+				and _validate_optional_dictionary(entry, "audio", owner)
+				and _validate_optional_numbers(
+					entry,
+					["health", "attack_damage", "attack_range", "attack_speed"],
+					owner
+				)
+			)
+		"enemies":
+			return (
+				_validate_optional_numeric_dictionary(entry, "reward", owner)
+				and _validate_optional_dictionary(entry, "special", owner)
+				and _validate_optional_dictionary(entry, "visual", owner)
+				and _validate_optional_dictionary(entry, "audio", owner)
+				and _validate_optional_numbers(
+					entry, ["health", "speed", "damage", "armor"], owner
+				)
+			)
+		"waves":
+			return _validate_wave_shape(entry, owner)
+		"choices":
+			return _validate_choice_shape(entry, owner)
+		"civilizations":
+			return _validate_civilization_shape(entry, owner)
+	return true
+
+
+func _validate_wave_shape(wave: Dictionary, owner: String) -> bool:
+	if not _is_integer_number(wave.get("wave_number")):
+		_record_error("%s wave_number must be an integer" % owner)
+		return false
+	var raw_groups = wave.get("enemies", [])
+	if not raw_groups is Array:
+		_record_error("%s enemies must be an array" % owner)
+		return false
+	for group_index in range(raw_groups.size()):
+		var raw_group = raw_groups[group_index]
+		if not raw_group is Dictionary:
+			_record_error("%s enemy group %d must be an object" % [owner, group_index])
+			return false
+		if not _has_non_empty_string(raw_group, "enemy_id", owner):
+			return false
+		if not _is_positive_number(raw_group.get("count", 1)):
+			_record_error("%s enemy count must be positive" % owner)
+			return false
+		if not _is_number(raw_group.get("spawn_delay", 1.0)):
+			_record_error("%s spawn_delay must be numeric" % owner)
+			return false
+	return _validate_optional_numeric_dictionary(wave, "reward_resources", owner)
+
+
+func _validate_choice_shape(choice: Dictionary, owner: String) -> bool:
+	var raw_effects = choice.get("effects", [])
+	if not raw_effects is Array:
+		_record_error("%s effects must be an array" % owner)
+		return false
+	for raw_effect in raw_effects:
+		if not raw_effect is Dictionary:
+			_record_error("%s effect must be an object" % owner)
+			return false
+	return (
+		_validate_optional_string_array(choice, "civilizations", owner)
+		and _validate_optional_string_array(choice, "requires_buildings", owner)
+		and _validate_optional_bool(choice, "enabled", owner)
+		and _validate_optional_bool(choice, "one_time", owner)
+		and _validate_optional_integer(choice, "min_wave", owner)
+	)
+
+
+func _validate_civilization_shape(civilization: Dictionary, owner: String) -> bool:
+	var raw_ability = civilization.get("ability", {})
+	if not raw_ability is Dictionary:
+		_record_error("%s ability must be an object" % owner)
+		return false
+	var raw_effects = raw_ability.get("effects", [])
+	if not raw_effects is Array:
+		_record_error("%s ability effects must be an array" % owner)
+		return false
+	return (
+		_validate_optional_string_array(civilization, "starting_buildings", owner)
+		and _validate_optional_numeric_dictionary(
+			civilization, "starting_resources", owner
+		)
+		and _validate_optional_dictionary(civilization, "visual", owner)
+		and _validate_optional_string_array(civilization, "tags", owner)
+		and _validate_optional_numbers(civilization, ["core_health"], owner)
+	)
+
+
+func _has_non_empty_string(data: Dictionary, field: String, owner: String) -> bool:
+	var value = data.get(field)
+	if not value is String or value.is_empty():
+		_record_error("%s %s must be a non-empty string" % [owner, field])
+		return false
+	return true
+
+
+func _validate_optional_dictionary(
+	data: Dictionary, field: String, owner: String
+) -> bool:
+	if data.has(field) and not data[field] is Dictionary:
+		_record_error("%s %s must be an object" % [owner, field])
+		return false
+	return true
+
+
+func _validate_optional_numeric_dictionary(
+	data: Dictionary, field: String, owner: String
+) -> bool:
+	if not _validate_optional_dictionary(data, field, owner):
+		return false
+	if not data.has(field):
+		return true
+	for value in data[field].values():
+		if not _is_number(value):
+			_record_error("%s %s values must be numeric" % [owner, field])
+			return false
+	return true
+
+
+func _validate_optional_string_array(
+	data: Dictionary, field: String, owner: String
+) -> bool:
+	if not data.has(field):
+		return true
+	if not data[field] is Array:
+		_record_error("%s %s must be an array" % [owner, field])
+		return false
+	for value in data[field]:
+		if not value is String:
+			_record_error("%s %s entries must be strings" % [owner, field])
+			return false
+	return true
+
+
+func _validate_optional_numbers(
+	data: Dictionary, fields: Array[String], owner: String
+) -> bool:
+	for field in fields:
+		if data.has(field) and not _is_number(data[field]):
+			_record_error("%s %s must be numeric" % [owner, field])
+			return false
+	return true
+
+
+func _validate_optional_bool(data: Dictionary, field: String, owner: String) -> bool:
+	if data.has(field) and not data[field] is bool:
+		_record_error("%s %s must be boolean" % [owner, field])
+		return false
+	return true
+
+
+func _validate_optional_integer(
+	data: Dictionary, field: String, owner: String
+) -> bool:
+	if data.has(field) and not _is_integer_number(data[field]):
+		_record_error("%s %s must be an integer" % [owner, field])
+		return false
+	return true
