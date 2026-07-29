@@ -1,0 +1,26 @@
+{
+  "id": "test.additive_pack",
+  "version": 1,
+  "buildings": [
+    {
+      "id": "TestBeacon",
+      "name_key": "test.beacon.name",
+      "fallback_name": "Test Beacon",
+      "description_key": "test.beacon.description",
+      "fallback_description": "Fixture content used only by the automated loader test.",
+      "cost": {},
+      "health": 1,
+      "attack_damage": 0,
+      "attack_range": 0.0,
+      "attack_speed": 0.0,
+      "building_type": "SUPPORT",
+      "visual": {"texture": "", "icon": ""}
+    }
+  ],
+  "localization": {
+    "zh": {
+      "test.beacon.name": "测试信标",
+      "test.beacon.description": "仅用于自动化内容加载测试。"
+    }
+  }
+}

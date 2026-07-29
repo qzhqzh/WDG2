@@ -65,6 +65,8 @@ func _find_best_target(building: Node2D) -> Node2D:
 
 func _perform_attack(building: Node2D, target: Node2D) -> void:
 	var damage: int = building.attack_damage
+	if building.has_method("play_attack_feedback"):
+		building.play_attack_feedback()
 	apply_damage(target, damage, building)
 
 	# Apply tech effects after the attack
@@ -72,27 +74,28 @@ func _perform_attack(building: Node2D, target: Node2D) -> void:
 
 
 func _apply_tech_effects(building: Node2D, target: Node2D) -> void:
+	var building_id: String = (
+		building.get("building_id") if building.get("building_id") != null else ""
+	)
 	# Double Shot: 25% chance to fire a second attack
-	if RogueChoiceSystem.is_tech_unlocked("double_shot"):
-		if randf() < 0.25:
+	if RogueChoiceSystem.is_tech_unlocked("double_shot") and building_id == "WatchTower":
+		if RunSession.rollf() < 0.25:
 			var second_target := _find_best_target(building)
 			if second_target != null:
 				apply_damage(second_target, building.attack_damage, building)
 
 	# Poison Arrows: +2 extra immediate damage (simplified DoT)
-	if RogueChoiceSystem.is_tech_unlocked("poison_arrows"):
+	if RogueChoiceSystem.is_tech_unlocked("poison_arrows") and building_id == "WatchTower":
 		if target != null and is_instance_valid(target) and target.get("is_alive") != false:
 			apply_damage(target, 2, building)
 
 	# Splash Damage: StoneThrower deals 50% damage to nearby enemies
 	if RogueChoiceSystem.is_tech_unlocked("splash_damage"):
-		var building_id: String = building.get("building_id") if building.get("building_id") != null else ""
 		if building_id == "StoneThrower":
 			_apply_splash_damage(building, target)
 
 	# Trap Slow: HunterTrap applies slow effect to target
 	if RogueChoiceSystem.is_tech_unlocked("trap_slow"):
-		var building_id: String = building.get("building_id") if building.get("building_id") != null else ""
 		if building_id == "HunterTrap":
 			if target != null and is_instance_valid(target) and target.get("is_alive") != false:
 				if target.has_method("apply_slow"):

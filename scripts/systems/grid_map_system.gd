@@ -10,6 +10,7 @@ enum CellType {
 	EMPTY,
 	OCCUPIED,
 	PATH,
+	INTERCEPT,
 	BLOCKED,
 	CORE
 }
@@ -20,6 +21,7 @@ var grid_size: Vector2i = Vector2i(30, 17)
 var cell_size: int = DEFAULT_CELL_SIZE
 var grid_data: Dictionary = {}  # Dictionary[Vector2i, Dictionary]
 var path_cells: Array[Vector2i] = []
+var intercept_cells: Array[Vector2i] = []
 var occupied_cells: Array[Vector2i] = []
 
 
@@ -31,6 +33,7 @@ func initialize_grid(width: int, height: int) -> void:
 	grid_size = Vector2i(width, height)
 	grid_data.clear()
 	path_cells.clear()
+	intercept_cells.clear()
 	occupied_cells.clear()
 
 	for x in range(width):
@@ -45,15 +48,16 @@ func initialize_grid(width: int, height: int) -> void:
 	grid_initialized.emit(width, height)
 
 
-func is_cell_buildable(pos: Vector2i) -> bool:
+func is_cell_buildable(pos: Vector2i, allow_intercept: bool = false) -> bool:
 	if not _is_valid_position(pos):
 		return false
 	var cell: Dictionary = grid_data.get(pos, {})
-	return cell.get("type", CellType.BLOCKED) == CellType.EMPTY
+	var cell_type: CellType = cell.get("type", CellType.BLOCKED)
+	return cell_type == CellType.EMPTY or (allow_intercept and cell_type == CellType.INTERCEPT)
 
 
-func place_building(pos: Vector2i, building_id: String) -> bool:
-	if not is_cell_buildable(pos):
+func place_building(pos: Vector2i, building_id: String, allow_intercept: bool = false) -> bool:
+	if not is_cell_buildable(pos, allow_intercept):
 		return false
 	grid_data[pos]["type"] = CellType.OCCUPIED
 	grid_data[pos]["building_id"] = building_id
@@ -62,13 +66,18 @@ func place_building(pos: Vector2i, building_id: String) -> bool:
 	return true
 
 
+func set_entity_ref(pos: Vector2i, entity: Node2D) -> void:
+	if _is_valid_position(pos):
+		grid_data[pos]["entity_ref"] = entity
+
+
 func remove_building(pos: Vector2i) -> bool:
 	if not _is_valid_position(pos):
 		return false
 	var cell: Dictionary = grid_data.get(pos, {})
 	if cell.get("type") != CellType.OCCUPIED:
 		return false
-	grid_data[pos]["type"] = CellType.EMPTY
+	grid_data[pos]["type"] = CellType.INTERCEPT if pos in intercept_cells else CellType.EMPTY
 	grid_data[pos]["building_id"] = ""
 	grid_data[pos]["entity_ref"] = null
 	occupied_cells.erase(pos)
@@ -105,6 +114,21 @@ func set_path_cells(cells: Array[Vector2i]) -> void:
 			path_cells.append(cell_pos)
 
 
+func set_intercept_cells(cells: Array[Vector2i]) -> void:
+	for cell_pos in intercept_cells:
+		if grid_data.has(cell_pos) and grid_data[cell_pos]["type"] == CellType.INTERCEPT:
+			grid_data[cell_pos]["type"] = CellType.PATH
+	intercept_cells.clear()
+	for cell_pos in cells:
+		if _is_valid_position(cell_pos):
+			grid_data[cell_pos]["type"] = CellType.INTERCEPT
+			intercept_cells.append(cell_pos)
+
+
+func is_intercept_cell(pos: Vector2i) -> bool:
+	return pos in intercept_cells
+
+
 func set_core_cell(pos: Vector2i) -> void:
 	if _is_valid_position(pos):
 		grid_data[pos]["type"] = CellType.CORE
@@ -134,9 +158,11 @@ func get_buildable_cells() -> Array[Vector2i]:
 
 func get_neighbors(pos: Vector2i) -> Array[Vector2i]:
 	var neighbors: Array[Vector2i] = []
-	var directions := [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
-	for dir in directions:
-		var neighbor := pos + dir
+	var directions: Array[Vector2i] = [
+		Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT
+	]
+	for direction: Vector2i in directions:
+		var neighbor: Vector2i = pos + direction
 		if _is_valid_position(neighbor):
 			neighbors.append(neighbor)
 	return neighbors

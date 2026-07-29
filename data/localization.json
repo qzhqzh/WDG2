@@ -1,0 +1,22 @@
+{
+  "locales": {
+    "zh": {
+      "game.title": "万代城：文明防线",
+      "civ.primitive.name": "逐猎部落",
+      "civ.primitive.description": "低成本布防，以陷阱、狩猎和资源回收形成滚雪球。",
+      "civ.industrial.name": "钢炉公社",
+      "civ.industrial.description": "以装甲拦截、稳定产能和重火力换取慢启动的高上限。",
+      "ability.hunting_horn.name": "狩猎号角",
+      "ability.field_repair.name": "战地检修"
+    },
+    "en": {
+      "game.title": "Epoch Bastion",
+      "civ.primitive.name": "Hunting Tribe",
+      "civ.primitive.description": "Cheap control, traps, and kill-driven resource momentum.",
+      "civ.industrial.name": "Steel Commune",
+      "civ.industrial.description": "Armored interception and heavy firepower with a slower start.",
+      "ability.hunting_horn.name": "Hunting Horn",
+      "ability.field_repair.name": "Field Repair"
+    }
+  }
+}

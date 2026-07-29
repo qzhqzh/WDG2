@@ -44,7 +44,7 @@ func generate_choices(count: int = 3) -> Array:
 
 	while choices.size() < count and attempts < max_attempts:
 		attempts += 1
-		var index: int = randi() % pool.size()
+		var index: int = RunSession.randi_index(pool.size())
 		if index in used_indices:
 			continue
 		var choice: Dictionary = pool[index]
@@ -91,10 +91,39 @@ func apply_choice(choice: Dictionary) -> void:
 func get_available_pool() -> Array:
 	var pool: Array = []
 	for choice in available_pool:
+		if not choice.get("enabled", true):
+			continue
 		var choice_id: String = choice.get("id", "")
 		if choice_id not in excluded_ids:
+			var civilizations: Array = choice.get("civilizations", [])
+			if not civilizations.is_empty() and RunSession.civilization_id not in civilizations:
+				continue
+			var min_wave: int = choice.get("min_wave", 0)
+			if WaveSystem.current_wave < min_wave:
+				continue
+			var requirements_met := true
+			for required_building in choice.get("requires_buildings", []):
+				if required_building not in BuildingSystem.unlocked_buildings:
+					requirements_met = false
+					break
+			if not requirements_met:
+				continue
+			var building_id: String = choice.get("effects", {}).get("building_id", "")
+			if not building_id.is_empty() and building_id in BuildingSystem.unlocked_buildings:
+				continue
+			if not _is_contextually_useful(choice):
+				continue
 			pool.append(choice)
 	return pool
+
+
+func _is_contextually_useful(choice: Dictionary) -> bool:
+	var effects: Dictionary = choice.get("effects", {})
+	if effects.get("ability_type", "") == "heal_core":
+		var core_nodes := get_tree().get_nodes_in_group("civilization_core")
+		if not core_nodes.is_empty():
+			return core_nodes[0].current_health < core_nodes[0].max_health
+	return true
 
 
 func get_chosen_history() -> Array:

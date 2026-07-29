@@ -1,0 +1,50 @@
+{
+  "civilizations": [
+    {
+      "id": "primitive",
+      "name_key": "civ.primitive.name",
+      "description_key": "civ.primitive.description",
+      "fallback_name": "逐猎部落",
+      "fallback_description": "低成本布防，以陷阱、狩猎和资源回收形成滚雪球。",
+      "tags": ["primitive", "control", "economy"],
+      "starting_resources": {"gold": 105, "wood": 70, "stone": 25, "food": 45},
+      "starting_buildings": ["WoodWall", "WatchTower", "FoodGatherer"],
+      "core_health": 500,
+      "ability": {
+        "id": "hunting_horn",
+        "name_key": "ability.hunting_horn.name",
+        "fallback_name": "狩猎号角",
+        "fallback_description": "对全部敌人造成 18 点伤害并减速 3 秒。",
+        "uses_per_wave": 1,
+        "effects": [
+          {"op": "damage_all_enemies", "value": 18},
+          {"op": "slow_all_enemies", "multiplier": 0.65, "duration": 3.0}
+        ]
+      },
+      "visual": {"tint": "#D6A24E", "icon": ""}
+    },
+    {
+      "id": "industrial",
+      "name_key": "civ.industrial.name",
+      "description_key": "civ.industrial.description",
+      "fallback_name": "钢炉公社",
+      "fallback_description": "以装甲拦截、稳定产能和重火力换取慢启动的高上限。",
+      "tags": ["industrial", "armor", "firepower"],
+      "starting_resources": {"gold": 120, "wood": 35, "stone": 65, "food": 25},
+      "starting_buildings": ["BoilerWall", "BoltTurret", "Foundry"],
+      "core_health": 575,
+      "ability": {
+        "id": "field_repair",
+        "name_key": "ability.field_repair.name",
+        "fallback_name": "战地检修",
+        "fallback_description": "修复全部建筑 35 点，并恢复文明核心 20 点。",
+        "uses_per_wave": 1,
+        "effects": [
+          {"op": "heal_all_buildings", "value": 35},
+          {"op": "heal_core", "value": 20}
+        ]
+      },
+      "visual": {"tint": "#57B8C9", "icon": ""}
+    }
+  ]
+}

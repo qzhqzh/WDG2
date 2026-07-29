@@ -27,16 +27,16 @@ offset_right = 900.0
 offset_bottom = 40.0
 
 [node name="GoldLabel" type="Label" parent="ResourcesContainer"]
-text = "Gold: 100"
+text = "金  100"
 
 [node name="WoodLabel" type="Label" parent="ResourcesContainer"]
-text = "Wood: 50"
+text = "木  50"
 
 [node name="StoneLabel" type="Label" parent="ResourcesContainer"]
-text = "Stone: 30"
+text = "石  30"
 
 [node name="FoodLabel" type="Label" parent="ResourcesContainer"]
-text = "Food: 50"
+text = "食  50"
 
 [node name="HealthBar" type="ProgressBar" parent="."]
 layout_mode = 0

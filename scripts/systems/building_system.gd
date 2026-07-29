@@ -15,7 +15,7 @@ enum BuildingType {
 }
 
 var active_buildings: Array[Node2D] = []
-var unlocked_buildings: Array[String] = ["WoodWall", "WatchTower", "StoneThrower"]
+var unlocked_buildings: Array[String] = ["WoodWall", "WatchTower"]
 var building_scene: PackedScene = null
 var stat_bonuses: Dictionary = {}  # Accumulated stat upgrades: stat_name -> value
 
@@ -44,10 +44,12 @@ func place_building(building_id: String, grid_pos: Vector2i) -> Node2D:
 		ResourceSystem.spend_resource(resource_type, cost[resource_type])
 
 	# Place on grid
-	GridMapSystem.place_building(grid_pos, building_id)
+	var allow_intercept: bool = config.get("placement", "GROUND") == "INTERCEPT"
+	GridMapSystem.place_building(grid_pos, building_id, allow_intercept)
 
 	# Create building node
 	var building_node := _create_building_node(building_id, config, grid_pos)
+	GridMapSystem.set_entity_ref(grid_pos, building_node)
 	active_buildings.append(building_node)
 	building_placed.emit(building_node, grid_pos)
 
@@ -55,12 +57,13 @@ func place_building(building_id: String, grid_pos: Vector2i) -> Node2D:
 
 
 func can_place_building(building_id: String, grid_pos: Vector2i) -> bool:
-	if not GridMapSystem.is_cell_buildable(grid_pos):
-		return false
 	if building_id not in unlocked_buildings:
 		return false
 	var config: Dictionary = ConfigSystem.get_building_config(building_id)
 	if config.is_empty():
+		return false
+	var allow_intercept: bool = config.get("placement", "GROUND") == "INTERCEPT"
+	if not GridMapSystem.is_cell_buildable(grid_pos, allow_intercept):
 		return false
 	var cost: Dictionary = config.get("cost", {})
 	return ResourceSystem.can_afford(cost)
@@ -113,6 +116,22 @@ func clear_all_buildings() -> void:
 	active_buildings.clear()
 
 
+func reset(starting_buildings: Array = []) -> void:
+	clear_all_buildings()
+	stat_bonuses.clear()
+	unlocked_buildings.clear()
+	for building_id in starting_buildings:
+		unlocked_buildings.append(str(building_id))
+
+
+func get_building_at_grid(grid_pos: Vector2i) -> Node2D:
+	var cell := GridMapSystem.get_cell(grid_pos)
+	var entity = cell.get("entity_ref")
+	if entity != null and is_instance_valid(entity):
+		return entity
+	return null
+
+
 ## Store an accumulated stat bonus and apply it to all existing buildings
 func add_stat_bonus(stat: String, value) -> void:
 	if not stat_bonuses.has(stat):
@@ -149,7 +168,10 @@ func _create_building_node(building_id: String, config: Dictionary, grid_pos: Ve
 	building.attack_damage = config.get("attack_damage", 0)
 	building.attack_range = config.get("attack_range", 0.0)
 	building.attack_speed = config.get("attack_speed", 0.0)
-	building.building_type = config.get("building_type", BuildingType.DEFENSIVE)
+	building.building_type = _building_type_from_config(
+		config.get("building_type", "DEFENSIVE")
+	)
+	building.special = config.get("special", {}).duplicate(true)
 	building.position = GridMapSystem.grid_to_world(grid_pos)
 	building.name = building_id + "_" + str(grid_pos.x) + "_" + str(grid_pos.y)
 
@@ -158,3 +180,17 @@ func _create_building_node(building_id: String, config: Dictionary, grid_pos: Ve
 		_apply_single_stat_bonus(building, stat, stat_bonuses[stat])
 
 	return building
+
+
+func _building_type_from_config(value) -> BuildingType:
+	if value is int:
+		return value as BuildingType
+	match str(value):
+		"OFFENSIVE":
+			return BuildingType.OFFENSIVE
+		"RESOURCE":
+			return BuildingType.RESOURCE
+		"SUPPORT":
+			return BuildingType.SUPPORT
+		_:
+			return BuildingType.DEFENSIVE

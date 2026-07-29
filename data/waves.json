@@ -2,7 +2,7 @@
   "waves": [
     {
       "wave_number": 1,
-      "name": "Lone Wolves",
+      "name": "孤狼试探",
       "enemies": [
         {"enemy_id": "Wolf", "count": 5, "spawn_delay": 2.0}
       ],
@@ -11,7 +11,7 @@
     },
     {
       "wave_number": 2,
-      "name": "Pack Hunt",
+      "name": "狼群围猎",
       "enemies": [
         {"enemy_id": "Wolf", "count": 6, "spawn_delay": 1.8},
         {"enemy_id": "Raider", "count": 2, "spawn_delay": 3.0}
@@ -21,7 +21,7 @@
     },
     {
       "wave_number": 3,
-      "name": "Tribal Scouts",
+      "name": "部族斥候",
       "enemies": [
         {"enemy_id": "SwiftScout", "count": 4, "spawn_delay": 1.5},
         {"enemy_id": "Raider", "count": 4, "spawn_delay": 2.5},
@@ -32,7 +32,7 @@
     },
     {
       "wave_number": 4,
-      "name": "Heavy Assault",
+      "name": "重装突袭",
       "enemies": [
         {"enemy_id": "ShieldBrute", "count": 2, "spawn_delay": 4.0},
         {"enemy_id": "Raider", "count": 6, "spawn_delay": 2.0},
@@ -43,19 +43,18 @@
     },
     {
       "wave_number": 5,
-      "name": "Alpha Bear - BOSS",
+      "name": "灾厄兽王",
       "is_boss": true,
       "enemies": [
-        {"enemy_id": "Bear", "count": 3, "spawn_delay": 3.0},
-        {"enemy_id": "Wolf", "count": 8, "spawn_delay": 1.5},
-        {"enemy_id": "EliteWarrior", "count": 1, "spawn_delay": 8.0}
+        {"enemy_id": "Wolf", "count": 6, "spawn_delay": 1.5},
+        {"enemy_id": "AlphaBeast", "count": 1, "spawn_delay": 7.0}
       ],
       "reward_choices_count": 3,
       "reward_resources": {"gold": 60, "wood": 30, "stone": 20, "food": 20}
     },
     {
       "wave_number": 6,
-      "name": "Raiding Party",
+      "name": "劫掠战团",
       "enemies": [
         {"enemy_id": "Raider", "count": 8, "spawn_delay": 1.8},
         {"enemy_id": "SwiftScout", "count": 5, "spawn_delay": 1.2},
@@ -66,7 +65,7 @@
     },
     {
       "wave_number": 7,
-      "name": "The Swarm",
+      "name": "鼠群漫灌",
       "enemies": [
         {"enemy_id": "Swarm", "count": 20, "spawn_delay": 0.8},
         {"enemy_id": "Raider", "count": 4, "spawn_delay": 3.0}
@@ -76,7 +75,7 @@
     },
     {
       "wave_number": 8,
-      "name": "Shield Wall",
+      "name": "盾阵推进",
       "enemies": [
         {"enemy_id": "ShieldBrute", "count": 4, "spawn_delay": 3.5},
         {"enemy_id": "Shaman", "count": 2, "spawn_delay": 4.0},
@@ -87,7 +86,7 @@
     },
     {
       "wave_number": 9,
-      "name": "Night Ambush",
+      "name": "终局伏击",
       "enemies": [
         {"enemy_id": "SwiftScout", "count": 8, "spawn_delay": 1.0},
         {"enemy_id": "Bear", "count": 2, "spawn_delay": 5.0},
@@ -99,14 +98,13 @@
     },
     {
       "wave_number": 10,
-      "name": "Warlord's Siege - BOSS",
+      "name": "攻城统领",
       "is_boss": true,
       "enemies": [
-        {"enemy_id": "EliteWarrior", "count": 2, "spawn_delay": 6.0},
-        {"enemy_id": "ShieldBrute", "count": 4, "spawn_delay": 3.0},
-        {"enemy_id": "Shaman", "count": 3, "spawn_delay": 4.0},
-        {"enemy_id": "Raider", "count": 10, "spawn_delay": 1.5},
-        {"enemy_id": "Swarm", "count": 12, "spawn_delay": 0.7}
+        {"enemy_id": "ShieldBrute", "count": 3, "spawn_delay": 3.0},
+        {"enemy_id": "Shaman", "count": 2, "spawn_delay": 4.0},
+        {"enemy_id": "Raider", "count": 6, "spawn_delay": 1.5},
+        {"enemy_id": "SiegeWarlord", "count": 1, "spawn_delay": 10.0}
       ],
       "reward_choices_count": 3,
       "reward_resources": {"gold": 100, "wood": 50, "stone": 40, "food": 40}

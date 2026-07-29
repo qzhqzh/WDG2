@@ -1,0 +1,40 @@
+extends Node
+class_name SettingsSystemClass
+
+signal settings_changed()
+
+const SETTINGS_PATH := "user://settings.json"
+
+var reduced_motion: bool = true
+
+
+func _ready() -> void:
+	_load_settings()
+
+
+func set_reduced_motion(enabled: bool) -> void:
+	if reduced_motion == enabled:
+		return
+	reduced_motion = enabled
+	_save_settings()
+	settings_changed.emit()
+
+
+func _load_settings() -> void:
+	if not FileAccess.file_exists(SETTINGS_PATH):
+		return
+	var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
+	if file == null:
+		return
+	var json := JSON.new()
+	if json.parse(file.get_as_text()) != OK or not json.data is Dictionary:
+		return
+	reduced_motion = json.data.get("reduced_motion", true)
+
+
+func _save_settings() -> void:
+	var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+	if file == null:
+		push_warning("SettingsSystem: Could not save user settings")
+		return
+	file.store_string(JSON.stringify({"reduced_motion": reduced_motion}, "\t"))
