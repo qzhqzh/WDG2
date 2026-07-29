@@ -29,11 +29,13 @@ var aura_multiplier: float = 1.0
 var aura_effect_timer: float = 0.0
 var aura_emit_timer: float = 0.0
 var hit_audio: AudioStreamPlayer2D
+var phase_label: Label
 
 
 func _ready() -> void:
 	is_alive = true
 	is_moving = true
+	phase_label = get_node_or_null("PhaseLabel") as Label
 	_apply_placeholder_visual()
 	_setup_optional_assets()
 
@@ -185,6 +187,8 @@ func _try_trigger_phase() -> void:
 	var sprite := get_node_or_null("Sprite") as ColorRect
 	if sprite != null:
 		sprite.color = Color("#E9A83A")
+	if phase_label != null:
+		phase_label.text = "狂暴阶段"
 
 
 func _apply_placeholder_visual() -> void:
@@ -197,6 +201,9 @@ func _apply_placeholder_visual() -> void:
 		sprite.offset_right = 30.0
 		sprite.offset_bottom = 30.0
 		sprite.color = Color("#D65D4A")
+		if phase_label != null:
+			phase_label.text = "首领 · 第一阶段"
+			phase_label.visible = true
 	elif armor >= 5:
 		sprite.color = Color("#8D6B64")
 	elif speed >= 140.0:

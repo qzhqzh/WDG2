@@ -7,6 +7,18 @@ signal content_loaded(error_count: int)
 
 const MANIFEST_PATH := "res://data/content_manifest.json"
 const EXTERNAL_PACKS_DIR := "user://content_packs"
+const SUPPORTED_EFFECT_OPERATIONS: Array[String] = [
+	"add_resource",
+	"unlock_building",
+	"add_stat",
+	"heal_core",
+	"heal_all_buildings",
+	"damage_all_enemies",
+	"slow_all_enemies",
+	"grant_per_wave",
+	"unlock_tech"
+]
+const RESOURCE_TYPES: Array[String] = ["gold", "wood", "stone", "food"]
 
 var _cache: Dictionary = {}
 var _buildings_config: Dictionary = {}
@@ -66,11 +78,10 @@ func load_config(path: String) -> Dictionary:
 		_record_error("Failed to parse JSON in %s: %s" % [path, json.get_error_message()])
 		return {}
 
-	var data: Dictionary = {}
-	if json.data is Dictionary:
-		data = json.data
-	else:
-		data = {"data": json.data}
+	if not json.data is Dictionary:
+		_record_error("Config root must be an object: " + path)
+		return {}
+	var data: Dictionary = json.data
 
 	_cache[path] = data
 	return data
@@ -195,10 +206,6 @@ func _index_collection(items: Array, kind: String) -> Dictionary:
 
 
 func _validate_content() -> void:
-	var supported_effects: Array[String] = [
-		"add_resource", "unlock_building", "heal_core", "heal_all_buildings",
-		"damage_all_enemies", "slow_all_enemies"
-	]
 	for civilization in get_civilizations():
 		for building_id in civilization.get("starting_buildings", []):
 			if get_building_config(building_id).is_empty():
@@ -206,13 +213,10 @@ func _validate_content() -> void:
 					"Civilization %s references missing building %s"
 					% [civilization.get("id", "?"), building_id]
 				)
-		for effect in civilization.get("ability", {}).get("effects", []):
-			var operation: String = effect.get("op", "")
-			if operation not in supported_effects:
-				_record_error(
-					"Civilization %s uses unsupported effect %s"
-					% [civilization.get("id", "?"), operation]
-				)
+		_validate_effects(
+			civilization.get("ability", {}).get("effects", []),
+			"Civilization %s" % civilization.get("id", "?")
+		)
 
 	var waves: Array = _waves_config.get("waves", [])
 	for wave in waves:
@@ -225,12 +229,9 @@ func _validate_content() -> void:
 				)
 
 	for choice in get_roguelike_choices():
-		var building_id: String = choice.get("effects", {}).get("building_id", "")
-		if not building_id.is_empty() and get_building_config(building_id).is_empty():
-			_record_error(
-				"Choice %s references missing building %s"
-				% [choice.get("id", "?"), building_id]
-			)
+		_validate_effects(
+			choice.get("effects", []), "Choice %s" % choice.get("id", "?")
+		)
 
 	for error_message in validation_errors:
 		push_error("ConfigSystem: " + error_message)
@@ -239,6 +240,54 @@ func _validate_content() -> void:
 func _record_error(message: String) -> void:
 	if message not in validation_errors:
 		validation_errors.append(message)
+
+
+func _validate_effects(raw_effects, owner: String) -> void:
+	if not raw_effects is Array:
+		_record_error("%s effects must be an array" % owner)
+		return
+	for effect_index in range(raw_effects.size()):
+		if not raw_effects[effect_index] is Dictionary:
+			_record_error("%s effect %d must be an object" % [owner, effect_index])
+			continue
+		var effect: Dictionary = raw_effects[effect_index]
+		var operation: String = effect.get("op", "")
+		if operation not in SUPPORTED_EFFECT_OPERATIONS:
+			_record_error("%s uses unsupported effect %s" % [owner, operation])
+			continue
+		match operation:
+			"unlock_building":
+				var building_id: String = effect.get("building_id", "")
+				if building_id.is_empty() or get_building_config(building_id).is_empty():
+					_record_error(
+						"%s references missing building %s" % [owner, building_id]
+					)
+			"add_resource", "grant_per_wave":
+				var resource_type: String = effect.get("resource", "")
+				if resource_type not in RESOURCE_TYPES:
+					_record_error(
+						"%s references unknown resource %s" % [owner, resource_type]
+					)
+			"add_stat":
+				_validate_stat_effect(effect, owner)
+			"unlock_tech":
+				if String(effect.get("tech_id", "")).is_empty():
+					_record_error("%s has an empty tech id" % owner)
+
+
+func _validate_stat_effect(effect: Dictionary, owner: String) -> void:
+	var raw_target = effect.get("target", {})
+	if not raw_target is Dictionary:
+		_record_error("%s add_stat target must be an object" % owner)
+		return
+	var scope: String = raw_target.get("scope", "")
+	var stat: String = effect.get("stat", "")
+	var allowed_stats := {
+		"buildings": ["attack_damage", "attack_range", "attack_speed", "health"],
+		"core": ["max_health"]
+	}
+	if scope not in allowed_stats or stat not in allowed_stats[scope]:
+		_record_error("%s uses unsupported stat target %s.%s" % [owner, scope, stat])
 
 
 func _mount_external_resource_packs() -> void:
@@ -266,10 +315,10 @@ func _load_external_json_packs() -> void:
 		if file_name.get_extension().to_lower() != "json":
 			continue
 		var pack := load_config(EXTERNAL_PACKS_DIR.path_join(file_name))
-		_merge_content_pack(pack)
+		_merge_content_pack(pack, file_name)
 
 
-func _merge_content_pack(pack: Dictionary) -> void:
+func _merge_content_pack(pack: Dictionary, source_name: String = "content pack") -> void:
 	var targets := {
 		"buildings": _buildings_config,
 		"enemies": _enemies_config,
@@ -278,17 +327,63 @@ func _merge_content_pack(pack: Dictionary) -> void:
 		"civilizations": _civilizations_config
 	}
 	for collection_name in targets:
-		var additions: Array = pack.get(collection_name, [])
+		var raw_additions = pack.get(collection_name, [])
+		if not raw_additions is Array:
+			_record_error(
+				"%s field '%s' must be an array" % [source_name, collection_name]
+			)
+			continue
+		var additions: Array = raw_additions
 		if additions.is_empty():
 			continue
 		var target: Dictionary = targets[collection_name]
-		var existing: Array = target.get(collection_name, [])
-		existing.append_array(additions)
+		var raw_existing = target.get(collection_name, [])
+		if not raw_existing is Array:
+			_record_error("Base field '%s' must be an array" % collection_name)
+			continue
+		var existing: Array = raw_existing
+		var valid_additions: Array = []
+		for entry_index in range(additions.size()):
+			if not additions[entry_index] is Dictionary:
+				_record_error(
+					"%s field '%s' entry %d must be an object"
+					% [source_name, collection_name, entry_index]
+				)
+				continue
+			valid_additions.append(additions[entry_index])
+		existing.append_array(valid_additions)
 		target[collection_name] = existing
-	var pack_locales: Dictionary = pack.get("localization", {})
-	var locales: Dictionary = _localization_config.get("locales", {})
+	var raw_pack_locales = pack.get("localization", {})
+	if not raw_pack_locales is Dictionary:
+		_record_error("%s field 'localization' must be an object" % source_name)
+		return
+	var pack_locales: Dictionary = raw_pack_locales
+	var raw_locales = _localization_config.get("locales", {})
+	if not raw_locales is Dictionary:
+		_record_error("Base field 'locales' must be an object")
+		return
+	var locales: Dictionary = raw_locales
 	for locale in pack_locales:
-		var entries: Dictionary = locales.get(locale, {})
-		entries.merge(pack_locales[locale], false)
+		var raw_pack_entries = pack_locales[locale]
+		if not raw_pack_entries is Dictionary:
+			_record_error(
+				"%s localization '%s' must be an object" % [source_name, locale]
+			)
+			continue
+		var raw_entries = locales.get(locale, {})
+		if not raw_entries is Dictionary:
+			_record_error("Base localization '%s' must be an object" % locale)
+			continue
+		var entries: Dictionary = raw_entries
+		var valid_entries: Dictionary = {}
+		for key in raw_pack_entries:
+			if not raw_pack_entries[key] is String:
+				_record_error(
+					"%s localization '%s.%s' must be a string"
+					% [source_name, locale, key]
+				)
+				continue
+			valid_entries[key] = raw_pack_entries[key]
+		entries.merge(valid_entries, false)
 		locales[locale] = entries
 	_localization_config["locales"] = locales

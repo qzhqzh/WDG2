@@ -90,9 +90,22 @@ func _update_threat_display() -> void:
 	for group in config.get("enemies", []):
 		enemy_count += int(group.get("count", 0))
 	var prefix := "BOSS · " if config.get("is_boss", false) else ""
-	threat_label.text = "下一波  %s%s  ·  %d 个敌人" % [
-		prefix, config.get("name", "未知威胁"), enemy_count
+	threat_label.text = "下一波  %s%s  ·  %d 个敌人%s" % [
+		prefix,
+		config.get("name", "未知威胁"),
+		enemy_count,
+		_get_boss_mechanic(config)
 	]
+
+
+func _get_boss_mechanic(wave_config: Dictionary) -> String:
+	if not wave_config.get("is_boss", false):
+		return ""
+	for group in wave_config.get("enemies", []):
+		var enemy := ConfigSystem.get_enemy_config(group.get("enemy_id", ""))
+		if enemy.get("is_boss", false):
+			return "\n机制  " + enemy.get("description", "未知")
+	return "\n机制  未知"
 
 
 func refresh_ability() -> void:

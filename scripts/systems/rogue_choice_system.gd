@@ -6,14 +6,6 @@ class_name RogueChoiceSystemClass
 signal choice_made(choice: Dictionary)
 signal choices_presented(choices: Array)
 
-enum ChoiceType {
-	BUILDING_UNLOCK,
-	RESOURCE_BONUS,
-	STAT_UPGRADE,
-	TECH_UNLOCK,
-	SPECIAL_ABILITY
-}
-
 var available_pool: Array = []
 var chosen_history: Array = []  # Track what player has chosen
 var excluded_ids: Array = []  # Choices that can only be picked once
@@ -62,22 +54,15 @@ func generate_choices(count: int = 3) -> Array:
 	return choices
 
 
-func apply_choice(choice: Dictionary) -> void:
-	var choice_type: String = choice.get("type", "")
-	var effects: Dictionary = choice.get("effects", {})
+func apply_choice(choice: Dictionary) -> bool:
+	var raw_effects = choice.get("effects", [])
+	if not raw_effects is Array:
+		push_warning("RogueChoiceSystem: Choice effects must be an array")
+		return false
+	var effects: Array = raw_effects
 	var choice_id: String = choice.get("id", "")
-
-	match choice_type:
-		"BUILDING_UNLOCK":
-			_apply_building_unlock(effects)
-		"RESOURCE_BONUS":
-			_apply_resource_bonus(effects)
-		"STAT_UPGRADE":
-			_apply_stat_upgrade(effects)
-		"TECH_UNLOCK":
-			_apply_tech_unlock(effects)
-		"SPECIAL_ABILITY":
-			_apply_special_ability(effects)
+	if not EffectSystem.apply_effects(effects):
+		return false
 
 	chosen_history.append(choice)
 
@@ -86,6 +71,7 @@ func apply_choice(choice: Dictionary) -> void:
 		excluded_ids.append(choice_id)
 
 	choice_made.emit(choice)
+	return true
 
 
 func get_available_pool() -> Array:
@@ -108,7 +94,7 @@ func get_available_pool() -> Array:
 					break
 			if not requirements_met:
 				continue
-			var building_id: String = choice.get("effects", {}).get("building_id", "")
+			var building_id := _get_unlocked_building_id(choice)
 			if not building_id.is_empty() and building_id in BuildingSystem.unlocked_buildings:
 				continue
 			if not _is_contextually_useful(choice):
@@ -118,11 +104,11 @@ func get_available_pool() -> Array:
 
 
 func _is_contextually_useful(choice: Dictionary) -> bool:
-	var effects: Dictionary = choice.get("effects", {})
-	if effects.get("ability_type", "") == "heal_core":
-		var core_nodes := get_tree().get_nodes_in_group("civilization_core")
-		if not core_nodes.is_empty():
-			return core_nodes[0].current_health < core_nodes[0].max_health
+	for effect in _get_effects(choice):
+		if effect.get("op", "") == "heal_core":
+			var core_nodes := get_tree().get_nodes_in_group("civilization_core")
+			if not core_nodes.is_empty():
+				return core_nodes[0].current_health < core_nodes[0].max_health
 	return true
 
 
@@ -138,35 +124,7 @@ func reset() -> void:
 	_load_choice_pool()
 
 
-func _apply_building_unlock(effects: Dictionary) -> void:
-	var building_id: String = effects.get("building_id", "")
-	if not building_id.is_empty():
-		BuildingSystem.unlock_building(building_id)
-
-
-func _apply_resource_bonus(effects: Dictionary) -> void:
-	for resource_type in effects.keys():
-		var amount: int = effects[resource_type]
-		ResourceSystem.add_resource(resource_type, amount)
-
-
-func _apply_stat_upgrade(effects: Dictionary) -> void:
-	var target: String = effects.get("target", "")
-	var stat: String = effects.get("stat", "")
-	var value = effects.get("value", 0)
-
-	match target:
-		"buildings":
-			_upgrade_all_buildings(stat, value)
-		"core":
-			_upgrade_core(stat, value)
-		"resources":
-			_upgrade_resource_generation(stat, value)
-
-
-func _apply_tech_unlock(effects: Dictionary) -> void:
-	# Tech unlocks enable new mechanics that other systems can query
-	var tech_id: String = effects.get("tech_id", "")
+func unlock_tech(tech_id: String) -> void:
 	if not tech_id.is_empty():
 		unlocked_techs[tech_id] = true
 
@@ -181,42 +139,12 @@ func get_unlocked_techs() -> Array:
 	return unlocked_techs.keys()
 
 
-func _apply_special_ability(effects: Dictionary) -> void:
-	# Special abilities are unique powerful effects
-	var ability_type: String = effects.get("ability_type", "")
-	match ability_type:
-		"heal_core":
-			var amount: int = effects.get("amount", 50)
-			var core_nodes := get_tree().get_nodes_in_group("civilization_core")
-			if not core_nodes.is_empty():
-				core_nodes[0].heal(amount)
-		"damage_all_enemies":
-			var damage: int = effects.get("amount", 25)
-			for enemy in EnemySystem.active_enemies.duplicate():
-				if enemy != null and is_instance_valid(enemy):
-					CombatSystem.apply_damage(enemy, damage)
-
-
-func _upgrade_all_buildings(stat: String, value) -> void:
-	BuildingSystem.add_stat_bonus(stat, value)
-
-
-func _upgrade_core(stat: String, value) -> void:
-	var core_nodes := get_tree().get_nodes_in_group("civilization_core")
-	if core_nodes.is_empty():
+func add_per_wave_generation(resource_type: String, value: int) -> void:
+	if resource_type.is_empty() or value == 0:
 		return
-	var core: Node2D = core_nodes[0]
-	match stat:
-		"max_health":
-			core.max_health += value
-			core.current_health += value
-
-
-func _upgrade_resource_generation(stat: String, value) -> void:
-	# Register a recurring per-wave resource bonus
-	if not per_wave_generation.has(stat):
-		per_wave_generation[stat] = 0
-	per_wave_generation[stat] += value
+	if not per_wave_generation.has(resource_type):
+		per_wave_generation[resource_type] = 0
+	per_wave_generation[resource_type] += value
 
 
 ## Called at the start of each wave to grant recurring resource generation bonuses
@@ -225,3 +153,15 @@ func apply_per_wave_generation() -> void:
 		var amount: int = per_wave_generation[resource_type]
 		if amount > 0:
 			ResourceSystem.add_resource(resource_type, amount)
+
+
+func _get_effects(choice: Dictionary) -> Array:
+	var raw_effects = choice.get("effects", [])
+	return raw_effects if raw_effects is Array else []
+
+
+func _get_unlocked_building_id(choice: Dictionary) -> String:
+	for effect in _get_effects(choice):
+		if effect is Dictionary and effect.get("op", "") == "unlock_building":
+			return effect.get("building_id", "")
+	return ""

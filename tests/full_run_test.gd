@@ -17,6 +17,56 @@ func _run() -> void:
 		not GridMapSystem.is_cell_buildable(Vector2i(4, 7)),
 		"intermediate visible path cells should reject ground buildings"
 	)
+	WaveSystem.current_wave = 4
+	world.hud._update_threat_display()
+	_expect(
+		"机制" in world.hud.threat_label.text and "狂暴" in world.hud.threat_label.text,
+		"boss preview should explain its mechanic before the wave"
+	)
+	WaveSystem.current_wave = 0
+	var boss := EnemySystem.spawn_enemy("AlphaBeast")
+	_expect(boss != null, "boss feedback regression test should spawn the wave 5 boss")
+	if boss != null:
+		var speed_before: float = boss.speed
+		boss.take_damage(int(boss.max_health * 0.45))
+		_expect(boss.phase_triggered, "boss should enter phase two below its threshold")
+		_expect(boss.speed > speed_before, "boss phase two should apply its speed mechanic")
+		_expect(
+			boss.phase_label != null and "狂暴" in boss.phase_label.text,
+			"boss phase change should have a persistent text label"
+		)
+		EnemySystem.remove_enemy(boss)
+
+	GameFlow.start_wave()
+	for entry in WaveSystem.spawn_queue:
+		entry["timer"] = 0.0
+	WaveSystem._process(0.1)
+	world.core.take_damage(world.core.current_health)
+	_expect(
+		GameFlow.current_state == GameFlow.GameState.GAME_OVER,
+		"core destruction should immediately enter failure"
+	)
+	for frame in range(3):
+		WaveSystem._process(0.1)
+		await get_tree().process_frame
+	_expect(not WaveSystem.is_wave_active, "failure should abort the active wave")
+	_expect(EnemySystem.active_enemies.is_empty(), "failure should clear surviving enemies")
+	_expect(
+		GameFlow.current_state == GameFlow.GameState.GAME_OVER,
+		"wave cleanup must not overwrite failure with rewards or victory"
+	)
+	_expect(
+		not RunSession.result.get("victory", true),
+		"failure result should remain recorded after cleanup frames"
+	)
+	world.queue_free()
+	await get_tree().process_frame
+	GameFlow.start_game_with_civilization("primitive", 101010)
+	_expect(RunSession.is_active, "a failed run should allow a clean restart")
+	_expect(WaveSystem.current_wave == 0, "restart after failure should reset wave progress")
+	world = game_world_scene.instantiate()
+	add_child(world)
+	await get_tree().process_frame
 
 	var boss_states: Array[int] = []
 	for expected_wave in range(1, 11):

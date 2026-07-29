@@ -17,6 +17,18 @@
       "visual": {"texture": "", "icon": ""}
     }
   ],
+  "choices": [
+    {
+      "id": "TestGoldGrant",
+      "name": "测试资源选项",
+      "description": "验证外部内容选项通过白名单效果解释器执行。",
+      "category": "resource",
+      "one_time": true,
+      "effects": [
+        {"op": "add_resource", "resource": "gold", "value": 17}
+      ]
+    }
+  ],
   "localization": {
     "zh": {
       "test.beacon.name": "测试信标",

@@ -369,6 +369,7 @@ func _load_game_world() -> void:
 	if current_scene != null:
 		return
 	current_scene = game_world_scene.instantiate()
+	current_scene.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(current_scene)
 
 

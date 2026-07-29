@@ -6,13 +6,19 @@ class_name EffectSystemClass
 signal effect_applied(operation: String, affected_count: int)
 
 
-func apply_effects(effects: Array) -> void:
+func apply_effects(effects: Array) -> bool:
+	var all_effects_applied := true
 	for raw_effect in effects:
-		if raw_effect is Dictionary:
-			apply_effect(raw_effect)
+		if not raw_effect is Dictionary:
+			push_warning("EffectSystem: Effect entry must be an object")
+			all_effects_applied = false
+			continue
+		if not apply_effect(raw_effect):
+			all_effects_applied = false
+	return all_effects_applied
 
 
-func apply_effect(effect: Dictionary) -> void:
+func apply_effect(effect: Dictionary) -> bool:
 	var operation: String = effect.get("op", "")
 	var affected_count: int = 0
 	match operation:
@@ -24,6 +30,11 @@ func apply_effect(effect: Dictionary) -> void:
 		"unlock_building":
 			BuildingSystem.unlock_building(effect.get("building_id", ""))
 			affected_count = 1
+		"add_stat":
+			affected_count = _apply_stat(effect)
+			if affected_count < 0:
+				push_warning("EffectSystem: Unsupported add_stat target")
+				return false
 		"heal_core":
 			var core := _get_core()
 			if core != null:
@@ -47,9 +58,19 @@ func apply_effect(effect: Dictionary) -> void:
 						float(effect.get("duration", 2.0))
 					)
 					affected_count += 1
+		"grant_per_wave":
+			RogueChoiceSystem.add_per_wave_generation(
+				effect.get("resource", ""), int(effect.get("value", 0))
+			)
+			affected_count = 1
+		"unlock_tech":
+			RogueChoiceSystem.unlock_tech(effect.get("tech_id", ""))
+			affected_count = 1
 		_:
 			push_warning("EffectSystem: Unsupported effect operation: " + operation)
+			return false
 	effect_applied.emit(operation, affected_count)
+	return true
 
 
 func _get_core() -> Node2D:
@@ -57,3 +78,24 @@ func _get_core() -> Node2D:
 	if core_nodes.is_empty():
 		return null
 	return core_nodes[0]
+
+
+func _apply_stat(effect: Dictionary) -> int:
+	var target = effect.get("target", {})
+	if not target is Dictionary:
+		return -1
+	var scope: String = target.get("scope", "")
+	var stat: String = effect.get("stat", "")
+	var value = effect.get("value", 0)
+	match scope:
+		"buildings":
+			BuildingSystem.add_stat_bonus(stat, value)
+			return 1
+		"core":
+			var core := _get_core()
+			if core == null:
+				return 0
+			if stat == "max_health":
+				core.increase_max_health(int(value))
+				return 1
+	return -1

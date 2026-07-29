@@ -104,6 +104,10 @@ func advance_to_preparing() -> void:
 
 
 func trigger_game_over() -> void:
+	if current_state in [GameState.GAME_OVER, GameState.VICTORY]:
+		return
+	WaveSystem.abort_wave()
+	EnemySystem.clear_all_enemies()
 	change_state(GameState.GAME_OVER)
 
 

@@ -4,6 +4,7 @@ class_name SettingsSystemClass
 signal settings_changed()
 
 const SETTINGS_PATH := "user://settings.json"
+const SETTINGS_TEMP_PATH := "user://settings.json.tmp"
 
 var reduced_motion: bool = true
 
@@ -29,12 +30,22 @@ func _load_settings() -> void:
 	var json := JSON.new()
 	if json.parse(file.get_as_text()) != OK or not json.data is Dictionary:
 		return
-	reduced_motion = json.data.get("reduced_motion", true)
+	var stored_value = json.data.get("reduced_motion", true)
+	reduced_motion = stored_value if stored_value is bool else true
 
 
 func _save_settings() -> void:
-	var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(SETTINGS_TEMP_PATH, FileAccess.WRITE)
 	if file == null:
 		push_warning("SettingsSystem: Could not save user settings")
 		return
 	file.store_string(JSON.stringify({"reduced_motion": reduced_motion}, "\t"))
+	file.flush()
+	file.close()
+	var error := DirAccess.rename_absolute(
+		ProjectSettings.globalize_path(SETTINGS_TEMP_PATH),
+		ProjectSettings.globalize_path(SETTINGS_PATH)
+	)
+	if error != OK:
+		push_warning("SettingsSystem: Could not replace user settings")
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS_TEMP_PATH))

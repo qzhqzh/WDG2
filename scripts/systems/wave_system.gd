@@ -158,6 +158,12 @@ func reset() -> void:
 	total_enemies_spawned = 0
 
 
+func abort_wave() -> void:
+	is_wave_active = false
+	spawn_queue.clear()
+	total_enemies_to_spawn = total_enemies_spawned
+
+
 func _apply_resource_building_generation() -> void:
 	for building in BuildingSystem.active_buildings:
 		if building == null or not is_instance_valid(building):

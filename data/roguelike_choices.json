@@ -8,7 +8,7 @@
       "category": "building",
       "one_time": true,
       "civilizations": ["primitive"],
-      "effects": {"building_id": "StoneThrower"}
+      "effects": [{"op": "unlock_building", "building_id": "StoneThrower"}]
     },
     {
       "id": "unlock_hunter_trap",
@@ -18,7 +18,7 @@
       "category": "building",
       "one_time": true,
       "civilizations": ["primitive"],
-      "effects": {"building_id": "HunterTrap"}
+      "effects": [{"op": "unlock_building", "building_id": "HunterTrap"}]
     },
     {
       "id": "unlock_healing_hut",
@@ -29,7 +29,7 @@
       "one_time": true,
       "civilizations": ["primitive"],
       "min_wave": 5,
-      "effects": {"building_id": "HealingHut"}
+      "effects": [{"op": "unlock_building", "building_id": "HealingHut"}]
     },
     {
       "id": "unlock_food_gatherer",
@@ -39,7 +39,7 @@
       "category": "building",
       "one_time": true,
       "civilizations": ["primitive"],
-      "effects": {"building_id": "FoodGatherer"}
+      "effects": [{"op": "unlock_building", "building_id": "FoodGatherer"}]
     },
     {
       "id": "unlock_lumber_mill",
@@ -49,7 +49,7 @@
       "category": "building",
       "one_time": true,
       "civilizations": ["primitive"],
-      "effects": {"building_id": "LumberMill"}
+      "effects": [{"op": "unlock_building", "building_id": "LumberMill"}]
     },
     {
       "id": "unlock_barricade",
@@ -60,7 +60,7 @@
       "one_time": true,
       "civilizations": ["primitive"],
       "min_wave": 5,
-      "effects": {"building_id": "Barricade"}
+      "effects": [{"op": "unlock_building", "building_id": "Barricade"}]
     },
     {
       "id": "gold_bonus_small",
@@ -69,7 +69,7 @@
       "type": "RESOURCE_BONUS",
       "category": "resource",
       "one_time": false,
-      "effects": {"gold": 30}
+      "effects": [{"op": "add_resource", "resource": "gold", "value": 30}]
     },
     {
       "id": "gold_bonus_large",
@@ -78,7 +78,7 @@
       "type": "RESOURCE_BONUS",
       "category": "resource",
       "one_time": false,
-      "effects": {"gold": 60}
+      "effects": [{"op": "add_resource", "resource": "gold", "value": 60}]
     },
     {
       "id": "wood_bonus_small",
@@ -87,7 +87,7 @@
       "type": "RESOURCE_BONUS",
       "category": "resource",
       "one_time": false,
-      "effects": {"wood": 25}
+      "effects": [{"op": "add_resource", "resource": "wood", "value": 25}]
     },
     {
       "id": "wood_bonus_large",
@@ -96,7 +96,7 @@
       "type": "RESOURCE_BONUS",
       "category": "resource",
       "one_time": false,
-      "effects": {"wood": 50}
+      "effects": [{"op": "add_resource", "resource": "wood", "value": 50}]
     },
     {
       "id": "stone_bonus_small",
@@ -105,7 +105,7 @@
       "type": "RESOURCE_BONUS",
       "category": "resource",
       "one_time": false,
-      "effects": {"stone": 20}
+      "effects": [{"op": "add_resource", "resource": "stone", "value": 20}]
     },
     {
       "id": "stone_bonus_large",
@@ -114,7 +114,7 @@
       "type": "RESOURCE_BONUS",
       "category": "resource",
       "one_time": false,
-      "effects": {"stone": 40}
+      "effects": [{"op": "add_resource", "resource": "stone", "value": 40}]
     },
     {
       "id": "food_bonus",
@@ -123,7 +123,7 @@
       "type": "RESOURCE_BONUS",
       "category": "resource",
       "one_time": false,
-      "effects": {"food": 30}
+      "effects": [{"op": "add_resource", "resource": "food", "value": 30}]
     },
     {
       "id": "multi_resource_bonus",
@@ -132,7 +132,12 @@
       "type": "RESOURCE_BONUS",
       "category": "resource",
       "one_time": false,
-      "effects": {"gold": 15, "wood": 15, "stone": 15, "food": 15}
+      "effects": [
+        {"op": "add_resource", "resource": "gold", "value": 15},
+        {"op": "add_resource", "resource": "wood", "value": 15},
+        {"op": "add_resource", "resource": "stone", "value": 15},
+        {"op": "add_resource", "resource": "food", "value": 15}
+      ]
     },
     {
       "id": "building_damage_up_1",
@@ -141,7 +146,14 @@
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "buildings", "stat": "attack_damage", "value": 3}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "buildings"},
+          "stat": "attack_damage",
+          "value": 3
+        }
+      ]
     },
     {
       "id": "building_damage_up_2",
@@ -150,7 +162,14 @@
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "buildings", "stat": "attack_damage", "value": 5}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "buildings"},
+          "stat": "attack_damage",
+          "value": 5
+        }
+      ]
     },
     {
       "id": "building_range_up_1",
@@ -159,7 +178,14 @@
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "buildings", "stat": "attack_range", "value": 1}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "buildings"},
+          "stat": "attack_range",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "building_range_up_2",
@@ -168,7 +194,14 @@
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "buildings", "stat": "attack_range", "value": 2}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "buildings"},
+          "stat": "attack_range",
+          "value": 2
+        }
+      ]
     },
     {
       "id": "building_speed_up_1",
@@ -177,7 +210,14 @@
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "buildings", "stat": "attack_speed", "value": 0.3}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "buildings"},
+          "stat": "attack_speed",
+          "value": 0.3
+        }
+      ]
     },
     {
       "id": "building_health_up_1",
@@ -186,7 +226,14 @@
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "buildings", "stat": "health", "value": 30}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "buildings"},
+          "stat": "health",
+          "value": 30
+        }
+      ]
     },
     {
       "id": "building_health_up_2",
@@ -195,7 +242,14 @@
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "buildings", "stat": "health", "value": 60}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "buildings"},
+          "stat": "health",
+          "value": 60
+        }
+      ]
     },
     {
       "id": "core_health_up_1",
@@ -204,7 +258,14 @@
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "core", "stat": "max_health", "value": 50}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "core"},
+          "stat": "max_health",
+          "value": 50
+        }
+      ]
     },
     {
       "id": "core_health_up_2",
@@ -213,7 +274,14 @@
       "type": "STAT_UPGRADE",
       "category": "stat",
       "one_time": false,
-      "effects": {"target": "core", "stat": "max_health", "value": 100}
+      "effects": [
+        {
+          "op": "add_stat",
+          "target": {"scope": "core"},
+          "stat": "max_health",
+          "value": 100
+        }
+      ]
     },
     {
       "id": "tech_double_shot",
@@ -224,7 +292,7 @@
       "one_time": true,
       "civilizations": ["primitive"],
       "requires_buildings": ["WatchTower"],
-      "effects": {"tech_id": "double_shot"}
+      "effects": [{"op": "unlock_tech", "tech_id": "double_shot"}]
     },
     {
       "id": "tech_poison_arrows",
@@ -235,7 +303,7 @@
       "one_time": true,
       "civilizations": ["primitive"],
       "requires_buildings": ["WatchTower"],
-      "effects": {"tech_id": "poison_arrows"}
+      "effects": [{"op": "unlock_tech", "tech_id": "poison_arrows"}]
     },
     {
       "id": "tech_splash_damage",
@@ -246,7 +314,7 @@
       "one_time": true,
       "civilizations": ["primitive"],
       "requires_buildings": ["StoneThrower"],
-      "effects": {"tech_id": "splash_damage"}
+      "effects": [{"op": "unlock_tech", "tech_id": "splash_damage"}]
     },
     {
       "id": "tech_trap_slow",
@@ -257,7 +325,7 @@
       "one_time": true,
       "civilizations": ["primitive"],
       "requires_buildings": ["HunterTrap"],
-      "effects": {"tech_id": "trap_slow"}
+      "effects": [{"op": "unlock_tech", "tech_id": "trap_slow"}]
     },
     {
       "id": "tech_resource_gen",
@@ -266,7 +334,7 @@
       "type": "TECH_UNLOCK",
       "category": "tech",
       "one_time": true,
-      "effects": {"tech_id": "efficient_gathering"}
+      "effects": [{"op": "unlock_tech", "tech_id": "efficient_gathering"}]
     },
     {
       "id": "special_heal_core",
@@ -275,7 +343,7 @@
       "type": "SPECIAL_ABILITY",
       "category": "special",
       "one_time": false,
-      "effects": {"ability_type": "heal_core", "amount": 100}
+      "effects": [{"op": "heal_core", "value": 100}]
     },
     {
       "id": "special_damage_all",
@@ -285,7 +353,7 @@
       "category": "special",
       "one_time": false,
       "enabled": false,
-      "effects": {"ability_type": "damage_all_enemies", "amount": 25}
+      "effects": [{"op": "damage_all_enemies", "value": 25}]
     },
     {
       "id": "special_heal_core_small",
@@ -294,7 +362,7 @@
       "type": "SPECIAL_ABILITY",
       "category": "special",
       "one_time": false,
-      "effects": {"ability_type": "heal_core", "amount": 50}
+      "effects": [{"op": "heal_core", "value": 50}]
     },
     {
       "id": "resource_wood_gen",
@@ -303,7 +371,7 @@
       "type": "STAT_UPGRADE",
       "category": "resource_gen",
       "one_time": false,
-      "effects": {"target": "resources", "stat": "wood", "value": 8}
+      "effects": [{"op": "grant_per_wave", "resource": "wood", "value": 8}]
     },
     {
       "id": "resource_gold_gen",
@@ -312,7 +380,7 @@
       "type": "STAT_UPGRADE",
       "category": "resource_gen",
       "one_time": false,
-      "effects": {"target": "resources", "stat": "gold", "value": 10}
+      "effects": [{"op": "grant_per_wave", "resource": "gold", "value": 10}]
     },
     {
       "id": "resource_stone_gen",
@@ -321,7 +389,7 @@
       "type": "STAT_UPGRADE",
       "category": "resource_gen",
       "one_time": false,
-      "effects": {"target": "resources", "stat": "stone", "value": 6}
+      "effects": [{"op": "grant_per_wave", "resource": "stone", "value": 6}]
     },
     {
       "id": "resource_food_gen",
@@ -330,7 +398,7 @@
       "type": "STAT_UPGRADE",
       "category": "resource_gen",
       "one_time": false,
-      "effects": {"target": "resources", "stat": "food", "value": 8}
+      "effects": [{"op": "grant_per_wave", "resource": "food", "value": 8}]
     },
     {
       "id": "unlock_gear_cannon",
@@ -341,7 +409,7 @@
       "one_time": true,
       "civilizations": ["industrial"],
       "min_wave": 5,
-      "effects": {"building_id": "GearCannon"}
+      "effects": [{"op": "unlock_building", "building_id": "GearCannon"}]
     },
     {
       "id": "unlock_repair_depot",
@@ -351,7 +419,7 @@
       "category": "building",
       "one_time": true,
       "civilizations": ["industrial"],
-      "effects": {"building_id": "RepairDepot"}
+      "effects": [{"op": "unlock_building", "building_id": "RepairDepot"}]
     }
   ]
 }

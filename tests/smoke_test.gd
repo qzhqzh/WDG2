@@ -4,6 +4,7 @@ var failures: Array[String] = []
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	call_deferred("_run")
 
 
@@ -18,17 +19,10 @@ func _run() -> void:
 		ConfigSystem.get_enemy_config("SiegeWarlord").get("is_boss", false),
 		"wave 10 boss should be a real boss entity"
 	)
-	var additive_pack := ConfigSystem.load_config(
-		"res://tests/fixtures/additive_content_pack.json"
-	)
-	ConfigSystem._merge_content_pack(additive_pack)
-	ConfigSystem._rebuild_indexes()
-	_expect(
-		ConfigSystem.get_content_name(
-			ConfigSystem.get_building_config("TestBeacon")
-		) == "测试信标",
-		"additive content pack should merge content and localization"
-	)
+	await _assert_external_pack_loading()
+
+	await _assert_world_pauses()
+	_assert_settings_persistence()
 
 	GameFlow.start_game_with_civilization("primitive", 424242)
 	_expect(RunSession.run_seed == 424242, "explicit run seed should be retained")
@@ -91,6 +85,188 @@ func _run() -> void:
 		for failure in failures:
 			push_error("WDG2_SMOKE: " + failure)
 		get_tree().quit(1)
+
+
+func _assert_external_pack_loading() -> void:
+	var pack_directory := ConfigSystem.EXTERNAL_PACKS_DIR
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(pack_directory))
+	var additive_name := "__wdg2_test_additive.json"
+	var malformed_name := "__wdg2_test_malformed.json"
+	_copy_fixture(
+		"res://tests/fixtures/additive_content_pack.json",
+		pack_directory.path_join(additive_name)
+	)
+	_copy_fixture(
+		"res://tests/fixtures/malformed_content_pack.json",
+		pack_directory.path_join(malformed_name)
+	)
+	ConfigSystem.reload_configs()
+	_expect(
+		ConfigSystem.get_building_config("TestBeacon").get("id", "") == "TestBeacon",
+		"JSON packs in user://content_packs should be discovered"
+	)
+	_expect(
+		ConfigSystem.get_content_name(
+			ConfigSystem.get_building_config("TestBeacon")
+		) == "测试信标",
+		"additive content pack should merge content and localization"
+	)
+	_expect(
+		_has_config_error("field 'buildings' must be an array"),
+		"malformed content collections should produce a validation error"
+	)
+	_expect(
+		_has_config_error("field 'enemies' entry 0 must be an object"),
+		"malformed content entries should produce a validation error"
+	)
+	_expect(
+		_has_config_error("localization 'zh' must be an object"),
+		"malformed locale collections should produce a validation error"
+	)
+	_expect(
+		_has_config_error("localization 'test.test.invalid_value' must be a string"),
+		"malformed localization values should produce a validation error"
+	)
+	_expect(
+		_has_config_error("uses unsupported effect run_script"),
+		"unsupported external choice operations should block content validation"
+	)
+	RogueChoiceSystem.reset()
+	var gold_before := ResourceSystem.get_resource("gold")
+	var external_choice := _find_choice("TestGoldGrant")
+	_expect(not external_choice.is_empty(), "external choice should enter the real choice pool")
+	_expect(
+		RogueChoiceSystem.apply_choice(external_choice),
+		"validated external choices should execute through the effect interpreter"
+	)
+	_expect(
+		ResourceSystem.get_resource("gold") == gold_before + 17,
+		"external choice effects should change the requested resource"
+	)
+	var invalid_choice := _find_choice("InvalidOperation")
+	var history_size := RogueChoiceSystem.get_chosen_history().size()
+	_expect(
+		not RogueChoiceSystem.apply_choice(invalid_choice),
+		"unsupported choice effects should fail instead of being recorded as applied"
+	)
+	_expect(
+		RogueChoiceSystem.get_chosen_history().size() == history_size,
+		"failed choice effects should not mutate choice history"
+	)
+	_remove_user_file(pack_directory.path_join(additive_name))
+	_remove_user_file(pack_directory.path_join(malformed_name))
+	ConfigSystem.reload_configs()
+	RogueChoiceSystem.reset()
+	await get_tree().process_frame
+
+
+func _assert_world_pauses() -> void:
+	var main_scene: Node2D = load("res://scenes/main/main.tscn").instantiate()
+	get_tree().root.add_child(main_scene)
+	await get_tree().process_frame
+	main_scene.start_new_game("primitive", 424242)
+	await get_tree().process_frame
+	var world: Node = main_scene.current_scene
+	_expect(world != null, "main shell should load the gameplay world")
+	if world == null:
+		main_scene.queue_free()
+		await get_tree().process_frame
+		return
+	_expect(
+		world.process_mode == Node.PROCESS_MODE_PAUSABLE,
+		"gameplay world should remain pausable under the always-processing shell"
+	)
+	var enemy := EnemySystem.spawn_enemy("Wolf")
+	_expect(enemy != null, "pause regression test should spawn an enemy")
+	if enemy != null:
+		for frame in range(3):
+			await get_tree().process_frame
+		var position_before_pause: Vector2 = enemy.position
+		GameFlow.toggle_pause()
+		for frame in range(5):
+			await get_tree().process_frame
+		_expect(
+			enemy.position.is_equal_approx(position_before_pause),
+			"enemy position should not change while the pause menu is open"
+		)
+		GameFlow.toggle_pause()
+	main_scene.queue_free()
+	await get_tree().process_frame
+	GameFlow.reset_run()
+
+
+func _assert_settings_persistence() -> void:
+	var settings_path := SettingsSystem.SETTINGS_PATH
+	var settings_existed := FileAccess.file_exists(settings_path)
+	var original_text := _read_text(settings_path) if settings_existed else ""
+	var original_value: bool = SettingsSystem.reduced_motion
+	_write_text(settings_path, JSON.stringify({"reduced_motion": "invalid"}))
+	SettingsSystem.reduced_motion = false
+	SettingsSystem._load_settings()
+	_expect(
+		SettingsSystem.reduced_motion,
+		"invalid reduced_motion values should fall back to the safe default"
+	)
+	SettingsSystem.set_reduced_motion(false)
+	SettingsSystem.set_reduced_motion(true)
+	var saved_json := JSON.new()
+	var parse_error := saved_json.parse(_read_text(settings_path))
+	_expect(
+		parse_error == OK
+		and saved_json.data is Dictionary
+		and saved_json.data.get("reduced_motion") is bool,
+		"settings should survive repeated atomic replacements as typed JSON"
+	)
+	_expect(
+		not FileAccess.file_exists(SettingsSystem.SETTINGS_TEMP_PATH),
+		"successful settings writes should not leave a temporary file"
+	)
+	if settings_existed:
+		_write_text(settings_path, original_text)
+	else:
+		_remove_user_file(settings_path)
+	SettingsSystem.reduced_motion = original_value
+
+
+func _copy_fixture(source_path: String, destination_path: String) -> void:
+	_write_text(destination_path, _read_text(source_path))
+
+
+func _read_text(path: String) -> String:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		failures.append("could not read test fixture: " + path)
+		return ""
+	return file.get_as_text()
+
+
+func _write_text(path: String, content: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		failures.append("could not write test fixture: " + path)
+		return
+	file.store_string(content)
+
+
+func _remove_user_file(path: String) -> void:
+	if FileAccess.file_exists(path):
+		var error := DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+		if error != OK:
+			failures.append("could not remove test fixture: " + path)
+
+
+func _has_config_error(fragment: String) -> bool:
+	for error_message in ConfigSystem.validation_errors:
+		if fragment in error_message:
+			return true
+	return false
+
+
+func _find_choice(choice_id: String) -> Dictionary:
+	for choice in ConfigSystem.get_roguelike_choices():
+		if choice.get("id", "") == choice_id:
+			return choice
+	return {}
 
 
 func _choice_ids(choices: Array) -> Array[String]:
