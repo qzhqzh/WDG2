@@ -585,8 +585,8 @@ func _validate_wave_shape(wave: Dictionary, owner: String) -> bool:
 	if not (
 		_validate_optional_strings(wave, ["name"], owner)
 		and _validate_optional_bool(wave, "is_boss", owner)
-		and _validate_optional_non_negative_integer(
-			wave, "reward_choices_count", owner
+		and _validate_optional_integer_range(
+			wave, "reward_choices_count", 0, 3, owner
 		)
 		and _validate_optional_resource_dictionary(
 			wave, "reward_resources", owner
@@ -779,6 +779,29 @@ func _validate_optional_non_negative_integer(
 ) -> bool:
 	if data.has(field) and not _is_non_negative_integer(data[field]):
 		_record_error("%s %s must be a non-negative integer" % [owner, field])
+		return false
+	return true
+
+
+func _validate_optional_integer_range(
+	data: Dictionary,
+	field: String,
+	minimum: int,
+	maximum: int,
+	owner: String
+) -> bool:
+	if not data.has(field):
+		return true
+	var value = data[field]
+	if (
+		not _is_integer_number(value)
+		or int(value) < minimum
+		or int(value) > maximum
+	):
+		_record_error(
+			"%s %s must be an integer within [%d, %d]"
+			% [owner, field, minimum, maximum]
+		)
 		return false
 	return true
 

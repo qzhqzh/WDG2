@@ -45,6 +45,14 @@
       "enemies": [
         {"enemy_id": "Wolf", "count": 1, "spawn_delay": -1.0}
       ]
+    },
+    {
+      "wave_number": 14,
+      "name": "奖励选项越界",
+      "enemies": [
+        {"enemy_id": "Wolf", "count": 1, "spawn_delay": 1.0}
+      ],
+      "reward_choices_count": 4
     }
   ],
   "choices": [
@@ -78,7 +86,7 @@
       ]
     }
   ],
-  "civilizations": [
+	"civilizations": [
     {
       "id": "InvalidAbilityUses",
       "name_key": "invalid.civ.name",

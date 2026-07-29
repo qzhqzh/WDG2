@@ -197,6 +197,10 @@ func _assert_external_pack_loading() -> void:
 		"wave spawn delays should reject negative values"
 	)
 	_expect(
+		_has_config_error("reward_choices_count must be an integer within [0, 3]"),
+		"fixed three-card UI should reject larger configured reward counts"
+	)
+	_expect(
 		_has_config_error("category must be a non-empty string"),
 		"choice category should be type checked before pool generation"
 	)
