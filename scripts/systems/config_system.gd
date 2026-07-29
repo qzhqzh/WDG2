@@ -103,6 +103,10 @@ func get_wave_config(wave_num: int) -> Dictionary:
 	return waves[wave_num - 1]
 
 
+func get_waves() -> Array:
+	return _waves_config.get("waves", [])
+
+
 func get_roguelike_choices() -> Array:
 	return _roguelike_config.get("choices", [])
 
@@ -284,15 +288,15 @@ func get_effect_validation_error(raw_effect) -> String:
 			var raw_resource = effect.get("resource", "")
 			if not raw_resource is String or raw_resource not in RESOURCE_TYPES:
 				return "references unknown resource %s" % str(raw_resource)
-			if not _is_positive_number(effect.get("value")):
-				return "%s value must be a positive number" % operation
+			if not _is_positive_integer(effect.get("value")):
+				return "%s value must be a positive integer" % operation
 		"add_stat":
 			var stat_error := _get_stat_effect_error(effect)
 			if not stat_error.is_empty():
 				return stat_error
 		"heal_core", "heal_all_buildings", "damage_all_enemies":
-			if not _is_positive_number(effect.get("value")):
-				return "%s value must be a positive number" % operation
+			if not _is_positive_integer(effect.get("value")):
+				return "%s value must be a positive integer" % operation
 		"slow_all_enemies":
 			var multiplier = effect.get("multiplier")
 			if (
@@ -339,6 +343,18 @@ func _is_positive_number(value) -> bool:
 
 func _is_integer_number(value) -> bool:
 	return _is_number(value) and floorf(float(value)) == float(value)
+
+
+func _is_positive_integer(value) -> bool:
+	return _is_integer_number(value) and float(value) > 0.0
+
+
+func _is_non_negative_integer(value) -> bool:
+	return _is_integer_number(value) and float(value) >= 0.0
+
+
+func _is_non_negative_number(value) -> bool:
+	return _is_number(value) and float(value) >= 0.0
 
 
 func _mount_external_resource_packs() -> void:
@@ -448,27 +464,9 @@ func _is_valid_pack_entry(collection_name: String, raw_entry, owner: String) -> 
 		return false
 	match collection_name:
 		"buildings":
-			return (
-				_validate_optional_numeric_dictionary(entry, "cost", owner)
-				and _validate_optional_dictionary(entry, "special", owner)
-				and _validate_optional_dictionary(entry, "visual", owner)
-				and _validate_optional_dictionary(entry, "audio", owner)
-				and _validate_optional_numbers(
-					entry,
-					["health", "attack_damage", "attack_range", "attack_speed"],
-					owner
-				)
-			)
+			return _validate_building_shape(entry, owner)
 		"enemies":
-			return (
-				_validate_optional_numeric_dictionary(entry, "reward", owner)
-				and _validate_optional_dictionary(entry, "special", owner)
-				and _validate_optional_dictionary(entry, "visual", owner)
-				and _validate_optional_dictionary(entry, "audio", owner)
-				and _validate_optional_numbers(
-					entry, ["health", "speed", "damage", "armor"], owner
-				)
-			)
+			return _validate_enemy_shape(entry, owner)
 		"waves":
 			return _validate_wave_shape(entry, owner)
 		"choices":
@@ -478,9 +476,91 @@ func _is_valid_pack_entry(collection_name: String, raw_entry, owner: String) -> 
 	return true
 
 
+func _validate_building_shape(building: Dictionary, owner: String) -> bool:
+	if not (
+		_validate_content_text_fields(building, owner)
+		and _validate_optional_strings(
+			building, ["building_type", "placement", "era"], owner
+		)
+		and _validate_optional_string_array(building, "tags", owner)
+		and _validate_optional_resource_dictionary(building, "cost", owner)
+		and _validate_optional_positive_integer(building, "health", owner)
+		and _validate_optional_non_negative_integer(
+			building, "attack_damage", owner
+		)
+		and _validate_optional_non_negative_number(
+			building, "attack_range", owner
+		)
+		and _validate_optional_non_negative_number(
+			building, "attack_speed", owner
+		)
+		and _validate_optional_string_dictionary(building, "visual", owner)
+		and _validate_optional_string_dictionary(building, "audio", owner)
+		and _validate_optional_dictionary(building, "special", owner)
+	):
+		return false
+	var special: Dictionary = building.get("special", {})
+	return (
+		_validate_optional_resource_name(special, "resource_type", owner)
+		and _validate_optional_non_negative_integer(
+			special, "amount_per_wave", owner
+		)
+		and _validate_optional_positive_number(special, "heal_rate", owner)
+		and _validate_optional_positive_number(special, "heal_range", owner)
+	)
+
+
+func _validate_enemy_shape(enemy: Dictionary, owner: String) -> bool:
+	if not (
+		_validate_content_text_fields(enemy, owner)
+		and _validate_optional_strings(enemy, ["era"], owner)
+		and _validate_optional_positive_integer(enemy, "health", owner)
+		and _validate_optional_positive_number(enemy, "speed", owner)
+		and _validate_optional_non_negative_integer(enemy, "damage", owner)
+		and _validate_optional_non_negative_integer(enemy, "armor", owner)
+		and _validate_optional_bool(enemy, "is_boss", owner)
+		and _validate_optional_resource_dictionary(enemy, "reward", owner)
+		and _validate_optional_string_dictionary(enemy, "visual", owner)
+		and _validate_optional_string_dictionary(enemy, "audio", owner)
+		and _validate_optional_dictionary(enemy, "special", owner)
+	):
+		return false
+	var special: Dictionary = enemy.get("special", {})
+	return (
+		_validate_optional_strings(special, ["aura"], owner)
+		and _validate_optional_positive_numbers(
+			special,
+			[
+				"aura_range",
+				"aura_value",
+				"blocker_damage_multiplier",
+				"enrage_speed_multiplier",
+				"enrage_damage_multiplier",
+				"attack_interval"
+			],
+			owner
+		)
+		and _validate_optional_non_negative_integer(
+			special, "enrage_armor_bonus", owner
+		)
+		and _validate_optional_ratio(special, "enrage_threshold", owner)
+	)
+
+
 func _validate_wave_shape(wave: Dictionary, owner: String) -> bool:
-	if not _is_integer_number(wave.get("wave_number")):
-		_record_error("%s wave_number must be an integer" % owner)
+	if not _is_positive_integer(wave.get("wave_number")):
+		_record_error("%s wave_number must be a positive integer" % owner)
+		return false
+	if not (
+		_validate_optional_strings(wave, ["name"], owner)
+		and _validate_optional_bool(wave, "is_boss", owner)
+		and _validate_optional_non_negative_integer(
+			wave, "reward_choices_count", owner
+		)
+		and _validate_optional_resource_dictionary(
+			wave, "reward_resources", owner
+		)
+	):
 		return false
 	var raw_groups = wave.get("enemies", [])
 	if not raw_groups is Array:
@@ -493,16 +573,22 @@ func _validate_wave_shape(wave: Dictionary, owner: String) -> bool:
 			return false
 		if not _has_non_empty_string(raw_group, "enemy_id", owner):
 			return false
-		if not _is_positive_number(raw_group.get("count", 1)):
-			_record_error("%s enemy count must be positive" % owner)
+		if not _is_positive_integer(raw_group.get("count", 1)):
+			_record_error("%s enemy count must be a positive integer" % owner)
 			return false
-		if not _is_number(raw_group.get("spawn_delay", 1.0)):
-			_record_error("%s spawn_delay must be numeric" % owner)
+		if not _is_non_negative_number(raw_group.get("spawn_delay", 1.0)):
+			_record_error("%s spawn_delay must be non-negative" % owner)
 			return false
-	return _validate_optional_numeric_dictionary(wave, "reward_resources", owner)
+	return true
 
 
 func _validate_choice_shape(choice: Dictionary, owner: String) -> bool:
+	if not (
+		_validate_content_text_fields(choice, owner)
+		and _validate_optional_strings(choice, ["type"], owner)
+		and _has_non_empty_string(choice, "category", owner)
+	):
+		return false
 	var raw_effects = choice.get("effects", [])
 	if not raw_effects is Array:
 		_record_error("%s effects must be an array" % owner)
@@ -516,7 +602,7 @@ func _validate_choice_shape(choice: Dictionary, owner: String) -> bool:
 		and _validate_optional_string_array(choice, "requires_buildings", owner)
 		and _validate_optional_bool(choice, "enabled", owner)
 		and _validate_optional_bool(choice, "one_time", owner)
-		and _validate_optional_integer(choice, "min_wave", owner)
+		and _validate_optional_non_negative_integer(choice, "min_wave", owner)
 	)
 
 
@@ -529,14 +615,23 @@ func _validate_civilization_shape(civilization: Dictionary, owner: String) -> bo
 	if not raw_effects is Array:
 		_record_error("%s ability effects must be an array" % owner)
 		return false
+	for raw_effect in raw_effects:
+		if not raw_effect is Dictionary:
+			_record_error("%s ability effect must be an object" % owner)
+			return false
 	return (
-		_validate_optional_string_array(civilization, "starting_buildings", owner)
-		and _validate_optional_numeric_dictionary(
+		_validate_content_text_fields(civilization, owner)
+		and _validate_optional_string_array(civilization, "starting_buildings", owner)
+		and _validate_optional_resource_dictionary(
 			civilization, "starting_resources", owner
 		)
-		and _validate_optional_dictionary(civilization, "visual", owner)
+		and _validate_optional_string_dictionary(civilization, "visual", owner)
 		and _validate_optional_string_array(civilization, "tags", owner)
-		and _validate_optional_numbers(civilization, ["core_health"], owner)
+		and _validate_optional_positive_integer(civilization, "core_health", owner)
+		and _validate_content_text_fields(raw_ability, owner + " ability")
+		and _validate_optional_non_negative_integer(
+			raw_ability, "uses_per_wave", owner + " ability"
+		)
 	)
 
 
@@ -557,7 +652,28 @@ func _validate_optional_dictionary(
 	return true
 
 
-func _validate_optional_numeric_dictionary(
+func _validate_optional_resource_dictionary(
+	data: Dictionary, field: String, owner: String
+) -> bool:
+	if not _validate_optional_dictionary(data, field, owner):
+		return false
+	if not data.has(field):
+		return true
+	for resource_type in data[field]:
+		if resource_type not in RESOURCE_TYPES:
+			_record_error(
+				"%s %s has unknown resource %s" % [owner, field, resource_type]
+			)
+			return false
+		if not _is_non_negative_integer(data[field][resource_type]):
+			_record_error(
+				"%s %s values must be non-negative integers" % [owner, field]
+			)
+			return false
+	return true
+
+
+func _validate_optional_string_dictionary(
 	data: Dictionary, field: String, owner: String
 ) -> bool:
 	if not _validate_optional_dictionary(data, field, owner):
@@ -565,8 +681,8 @@ func _validate_optional_numeric_dictionary(
 	if not data.has(field):
 		return true
 	for value in data[field].values():
-		if not _is_number(value):
-			_record_error("%s %s values must be numeric" % [owner, field])
+		if not value is String:
+			_record_error("%s %s values must be strings" % [owner, field])
 			return false
 	return true
 
@@ -586,14 +702,29 @@ func _validate_optional_string_array(
 	return true
 
 
-func _validate_optional_numbers(
+func _validate_optional_strings(
 	data: Dictionary, fields: Array[String], owner: String
 ) -> bool:
 	for field in fields:
-		if data.has(field) and not _is_number(data[field]):
-			_record_error("%s %s must be numeric" % [owner, field])
+		if data.has(field) and not data[field] is String:
+			_record_error("%s %s must be a string" % [owner, field])
 			return false
 	return true
+
+
+func _validate_content_text_fields(data: Dictionary, owner: String) -> bool:
+	return _validate_optional_strings(
+		data,
+		[
+			"name",
+			"description",
+			"name_key",
+			"description_key",
+			"fallback_name",
+			"fallback_description"
+		],
+		owner
+	)
 
 
 func _validate_optional_bool(data: Dictionary, field: String, owner: String) -> bool:
@@ -603,10 +734,70 @@ func _validate_optional_bool(data: Dictionary, field: String, owner: String) -> 
 	return true
 
 
-func _validate_optional_integer(
+func _validate_optional_positive_integer(
 	data: Dictionary, field: String, owner: String
 ) -> bool:
-	if data.has(field) and not _is_integer_number(data[field]):
-		_record_error("%s %s must be an integer" % [owner, field])
+	if data.has(field) and not _is_positive_integer(data[field]):
+		_record_error("%s %s must be a positive integer" % [owner, field])
+		return false
+	return true
+
+
+func _validate_optional_non_negative_integer(
+	data: Dictionary, field: String, owner: String
+) -> bool:
+	if data.has(field) and not _is_non_negative_integer(data[field]):
+		_record_error("%s %s must be a non-negative integer" % [owner, field])
+		return false
+	return true
+
+
+func _validate_optional_positive_number(
+	data: Dictionary, field: String, owner: String
+) -> bool:
+	if data.has(field) and not _is_positive_number(data[field]):
+		_record_error("%s %s must be positive" % [owner, field])
+		return false
+	return true
+
+
+func _validate_optional_positive_numbers(
+	data: Dictionary, fields: Array[String], owner: String
+) -> bool:
+	for field in fields:
+		if not _validate_optional_positive_number(data, field, owner):
+			return false
+	return true
+
+
+func _validate_optional_non_negative_number(
+	data: Dictionary, field: String, owner: String
+) -> bool:
+	if data.has(field) and not _is_non_negative_number(data[field]):
+		_record_error("%s %s must be non-negative" % [owner, field])
+		return false
+	return true
+
+
+func _validate_optional_ratio(data: Dictionary, field: String, owner: String) -> bool:
+	if not data.has(field):
+		return true
+	if (
+		not _is_number(data[field])
+		or float(data[field]) <= 0.0
+		or float(data[field]) > 1.0
+	):
+		_record_error("%s %s must be within (0, 1]" % [owner, field])
+		return false
+	return true
+
+
+func _validate_optional_resource_name(
+	data: Dictionary, field: String, owner: String
+) -> bool:
+	if not data.has(field):
+		return true
+	if not data[field] is String or data[field] not in RESOURCE_TYPES:
+		_record_error("%s %s must name a known resource" % [owner, field])
 		return false
 	return true

@@ -96,6 +96,7 @@ func _assert_external_pack_loading() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(pack_directory))
 	var additive_name := "__wdg2_test_additive.json"
 	var malformed_name := "__wdg2_test_malformed.json"
+	var boundary_name := "__wdg2_test_boundary.json"
 	_copy_fixture(
 		"res://tests/fixtures/additive_content_pack.json",
 		pack_directory.path_join(additive_name)
@@ -104,10 +105,19 @@ func _assert_external_pack_loading() -> void:
 		"res://tests/fixtures/malformed_content_pack.json",
 		pack_directory.path_join(malformed_name)
 	)
+	_copy_fixture(
+		"res://tests/fixtures/boundary_content_pack.json",
+		pack_directory.path_join(boundary_name)
+	)
 	ConfigSystem.reload_configs()
 	_expect(
 		ConfigSystem.get_building_config("TestBeacon").get("id", "") == "TestBeacon",
 		"JSON packs in user://content_packs should be discovered"
+	)
+	_expect(
+		WaveSystem.max_waves == 11
+		and WaveSystem.get_wave_config(11).get("name", "") == "外部首领验证",
+		"external wave additions should reach the runtime wave system"
 	)
 	_expect(
 		ConfigSystem.get_content_name(
@@ -152,16 +162,41 @@ func _assert_external_pack_loading() -> void:
 		"enabled external choices should require at least one effect"
 	)
 	_expect(
-		_has_config_error("add_resource value must be a positive number"),
+		_has_config_error("add_resource value must be a positive integer"),
 		"effect values should be type and range checked"
+	)
+	_expect(
+		_has_config_error("cost values must be non-negative integers"),
+		"building costs should reject negative values"
+	)
+	_expect(
+		_has_config_error("is_boss must be boolean"),
+		"enemy boss flags should be type checked"
+	)
+	_expect(
+		_has_config_error("visual values must be strings"),
+		"external asset references should remain strings"
+	)
+	_expect(
+		_has_config_error("enemy count must be a positive integer"),
+		"wave enemy counts should reject fractional values"
+	)
+	_expect(
+		_has_config_error("spawn_delay must be non-negative"),
+		"wave spawn delays should reject negative values"
+	)
+	_expect(
+		_has_config_error("category must be a non-empty string"),
+		"choice category should be type checked before pool generation"
+	)
+	_expect(
+		_has_config_error("uses_per_wave must be a non-negative integer"),
+		"civilization ability uses should be type checked"
 	)
 	var test_hud := HUD.new()
 	_expect(
 		"本地化狂暴机制说明" in test_hud._get_boss_mechanic(
-			{
-				"is_boss": true,
-				"enemies": [{"enemy_id": "TestLocalizedBoss"}]
-			}
+			WaveSystem.get_wave_config(11)
 		),
 		"external boss previews should resolve localized mechanic text"
 	)
@@ -203,10 +238,23 @@ func _assert_external_pack_loading() -> void:
 		not RogueChoiceSystem.apply_choice(_find_choice("EmptyEffects")),
 		"empty effect lists should not be recorded as successful choices"
 	)
+	var fractional_choice := _find_choice("FractionalResource")
+	var gold_before_fractional := ResourceSystem.get_resource("gold")
+	_expect(
+		not RogueChoiceSystem.apply_choice(fractional_choice),
+		"fractional discrete effects should fail before integer conversion"
+	)
+	_expect(
+		ResourceSystem.get_resource("gold") == gold_before_fractional
+		and RogueChoiceSystem.get_chosen_history().size() == history_size,
+		"fractional effects should leave resources and history unchanged"
+	)
 	_remove_user_file(pack_directory.path_join(additive_name))
 	_remove_user_file(pack_directory.path_join(malformed_name))
+	_remove_user_file(pack_directory.path_join(boundary_name))
 	ConfigSystem.reload_configs()
 	RogueChoiceSystem.reset()
+	_expect(WaveSystem.max_waves == 10, "removing external packs should restore 10 waves")
 	await get_tree().process_frame
 
 

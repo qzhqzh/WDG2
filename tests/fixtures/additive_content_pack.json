@@ -33,6 +33,18 @@
       "special": {}
     }
   ],
+  "waves": [
+    {
+      "wave_number": 11,
+      "name": "外部首领验证",
+      "is_boss": true,
+      "enemies": [
+        {"enemy_id": "TestLocalizedBoss", "count": 1, "spawn_delay": 1.0}
+      ],
+      "reward_choices_count": 3,
+      "reward_resources": {"gold": 1}
+    }
+  ],
   "choices": [
     {
       "id": "TestGoldGrant",

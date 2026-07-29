@@ -19,6 +19,7 @@ var total_enemies_spawned: int = 0
 
 
 func _ready() -> void:
+	ConfigSystem.content_loaded.connect(_on_content_loaded)
 	_load_wave_data()
 
 
@@ -31,9 +32,13 @@ func _process(delta: float) -> void:
 
 
 func _load_wave_data() -> void:
-	wave_data = ConfigSystem.load_config("res://data/waves.json").get("waves", [])
+	wave_data = ConfigSystem.get_waves()
 	if not wave_data.is_empty():
 		max_waves = wave_data.size()
+
+
+func _on_content_loaded(_error_count: int) -> void:
+	_load_wave_data()
 
 
 func start_wave() -> void:
