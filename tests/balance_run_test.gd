@@ -7,7 +7,7 @@ const MAX_FRAMES_PER_WAVE := 1800
 var failures: Array[String] = []
 var world: Node2D
 var tower_cells: Array[Vector2i] = [
-	Vector2i(4, 7), Vector2i(7, 4), Vector2i(9, 7), Vector2i(11, 6),
+	Vector2i(5, 8), Vector2i(7, 4), Vector2i(9, 7), Vector2i(11, 6),
 	Vector2i(14, 7), Vector2i(16, 6), Vector2i(19, 4), Vector2i(21, 7),
 	Vector2i(23, 6), Vector2i(26, 7), Vector2i(27, 6), Vector2i(15, 9)
 ]

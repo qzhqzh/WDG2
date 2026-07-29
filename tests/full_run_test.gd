@@ -13,6 +13,10 @@ func _run() -> void:
 	var world := game_world_scene.instantiate()
 	add_child(world)
 	await get_tree().process_frame
+	_expect(
+		not GridMapSystem.is_cell_buildable(Vector2i(4, 7)),
+		"intermediate visible path cells should reject ground buildings"
+	)
 
 	var boss_states: Array[int] = []
 	for expected_wave in range(1, 11):

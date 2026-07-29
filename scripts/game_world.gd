@@ -50,8 +50,9 @@ func _setup_path() -> void:
 	for grid_pos in path_grid_points:
 		default_path_points.append(GridMapSystem.grid_to_world(grid_pos))
 
-	# Mark path cells on the grid
-	GridMapSystem.set_path_cells(path_grid_points)
+	# Mark every traversed grid cell, not only waypoints, so ground buildings
+	# cannot overlap the visible route.
+	GridMapSystem.set_path_cells(_rasterize_path_cells(path_grid_points))
 	GridMapSystem.set_intercept_cells([
 		Vector2i(6, 5), Vector2i(12, 8), Vector2i(18, 5), Vector2i(24, 8)
 	])
@@ -61,6 +62,23 @@ func _setup_path() -> void:
 	var core_grid_pos := Vector2i(29, 8)
 	GridMapSystem.set_core_cell(core_grid_pos)
 	core.position = GridMapSystem.grid_to_world(core_grid_pos)
+
+
+func _rasterize_path_cells(waypoints: Array[Vector2i]) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for index in range(waypoints.size() - 1):
+		var start := waypoints[index]
+		var end := waypoints[index + 1]
+		var steps := maxi(absi(end.x - start.x), absi(end.y - start.y))
+		for step in range(steps + 1):
+			var progress := float(step) / float(steps) if steps > 0 else 0.0
+			var cell := Vector2i(
+				roundi(lerpf(start.x, end.x, progress)),
+				roundi(lerpf(start.y, end.y, progress))
+			)
+			if cell not in cells:
+				cells.append(cell)
+	return cells
 
 
 func _connect_signals() -> void:
