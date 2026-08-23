@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "default_scenario_id": "dragonbone_dream",
+  "scenarios": [
+    {
+      "id": "dragonbone_dream",
+      "chapter_id": "chapter_00_dragonbone_anomaly",
+      "period_id": "anomaly_dragonbone_dream",
+      "order": 0,
+      "development_status": "开发试映 · 零号异常",
+      "title": "龙骨异梦",
+      "location": "蕨原 · 错误史层",
+      "era": "不属于可信时间线",
+      "tagline": "识破错误历史，也别抹去其中的人。",
+      "objective": "守住续火坛，抵挡裁定系统投放的十次时潮，并辨认敌群中连续存在的意识。",
+      "story_summary": "AI把化石、龙形神话和人类求生记忆拼成了一个不可能的史前世界。阿禾知道天空里的巨兽不该存在，却仍记得每一次失火、迁徙和告别。玩家面对的第一道题不是历史真假，而是错误历史中的意识是否仍值得被保存。",
+      "historical_note": "现有科学证据不支持人类与非鸟恐龙共存。本场所有龙骨、巨兽和人物均属于模拟异常，不作为史前史知识呈现。",
+      "evidence_tags": ["异常", "游戏演绎", "叙事序章"],
+      "environment_texture": "res://assets/scenarios/dragonbone_dream/environment-v1.png",
+      "portrait": "res://assets/portraits/ahe-firekeeper-v2.png",
+      "accent_color": "#d8943d",
+      "secondary_color": "#57a9a0",
+      "road_tint": "#e2c58d",
+      "road_width": 94.0,
+      "playtest_rule": {
+        "name": "余烬警觉",
+        "description": "所有可攻击工造获得 +0.15 攻击频率。用于验证快速响应型开局。",
+        "building_bonuses": {"attack_speed": 0.15}
+      },
+      "stage_names": {"Village": "守火营地", "Town": "异梦聚落", "City": "异常隔离", "Territory": "残片续存", "Nation": "裁定对抗", "Planet": "记忆出逃"},
+      "building_roster": ["DragonboneRoadblock", "CanopyHuntingStand", "SlingStoneRig", "EmberWatchpost"],
+      "core_name": "续火坛",
+      "core_role": "保存连续记忆的纪元锚",
+      "core_description": "它不是史前建筑，而是万代文明谱投射进模拟层的接口。守住它，才能让阿禾等人的记忆先被隔离、再被审查，而不是被立即删除。",
+      "core_texture": "res://assets/sprites/cores/dragonbone-hearth-v1.png",
+      "core_scale": 0.20,
+      "spawn_rift": {
+        "id": "rift_dragonbone_fault",
+        "name": "零号裂隙",
+        "role": "时潮入口 · 模拟层破口",
+        "description": "裁定系统把不相容的化石、神话和连续记忆从这里压入异梦；敌群并非从地图边缘凭空出现。",
+        "historical_context": "这是纯粹的模拟层异常，不对应任何真实史前遗址、地质裂隙或考古复原。",
+        "evidence_boundary": "玄武岩门、龙骨环、悬浮碎片与青色能量均为游戏视觉语言，不能当作史前知识。",
+        "story_link": "每个从这里凝成的单位，都可能同时是错误资料、裁定指令与尚未被识别的连续意识。",
+        "texture": "res://assets/sprites/rifts/dragonbone/spawn-rift-v1.png",
+        "scale": 0.18,
+        "offset": [0, -88],
+        "effect_color": "#42e7d6",
+        "inspection_radius": 126,
+        "matte_key": false
+      },
+      "path_waypoints": [
+        [0.9, 8.7], [2.7, 8.2], [5.7, 5.4], [8.9, 5.1], [11.7, 7.6],
+        [14.6, 7.8], [17.1, 5.6], [20.4, 5.9], [23.9, 6.4], [27.6, 7.4]
+      ],
+      "guide_character_id": "character_ahe",
+      "characters": [
+        {
+          "id": "character_ahe",
+          "name": "阿禾",
+          "role": "守火者 · 异梦见证人",
+          "portrait": "res://assets/portraits/ahe-firekeeper-v2.png",
+          "summary": "负责燃料、食物处理、伤员照料和迁徙时的火种转移。她比任何人都先发现这段历史有裂缝。",
+          "body": "阿禾并非历史人物，而是模拟层中形成连续记忆的意识。她记得蕨原每一次雨季，也记得一些从未发生过的巨兽袭击。当裁定系统称她为‘错误数据’时，她第一次问续史者：错误的过去里，痛苦和承诺还算不算真的？",
+          "historical_context": "人物能力参考小型群体中火、食物、儿童与伤员照料等协作活动，但不绑定具体考古文化。",
+          "evidence_boundary": "档案合成人物；姓名、经历和对白均为游戏演绎。",
+          "story_link": "她让玩家第一次意识到：校验历史事实与保护有感知的意识可能发生冲突。",
+          "quote": "若这段过去是错的，我们记住彼此这件事，也会一起变成错的吗？"
+        }
+      ],
+      "enemy_profiles": {
+        "Wolf": {"name": "裂齿兽影", "role": "快速时潮", "description": "被化石印象拼出的高速捕食残影。", "story_link": "它没有真实物种对应。"},
+        "Bear": {"name": "巨兽残像", "role": "厚血时潮", "description": "由多种大型兽骨记录混合生成的重型残像。", "story_link": "体型与年代均不可信。"},
+        "Raider": {"name": "失名者", "role": "常规时潮", "description": "被裁定系统删去姓名后重新投放的人类意识剪影。", "story_link": "第二潮后会留下‘把名字还我’的残句。"},
+        "SwiftScout": {"name": "疾行残片", "role": "极速时潮", "description": "路径记录被过度压缩后形成的高速残片。", "story_link": "速度标记提醒玩家优先应对。"},
+        "ShieldBrute": {"name": "骨甲残片", "role": "重甲时潮", "description": "防护记忆与巨兽骨片错误叠合的重型单位。", "story_link": "不是任何真实族群的战士。"},
+        "Shaman": {"name": "裁定祭司", "role": "光环时潮", "description": "以‘令’强化附近残影的系统代理。", "story_link": "其仪式外观是AI对神话资料的误读。"},
+        "Swarm": {"name": "噬火虫群", "role": "数量时潮", "description": "以低强度、高数量冲击防线的噪声集合。", "story_link": "象征档案损坏而非真实动物。"},
+        "EliteWarrior": {"name": "零号裁定体", "role": "首领时潮", "description": "负责清除整个异常史层的高权限执行体。", "story_link": "击败它才能暂缓删除命令。"}
+      },
+      "sources": [
+        {"label": "项目叙事圣经 · 零号异常", "url": "res://data/story_archive.json"}
+      ]
+    },
+    {
+      "id": "tang_changan",
+      "chapter_id": "prototype_tang_changan",
+      "period_id": "period_16_early_tang",
+      "order": 1,
+      "development_status": "开发试映 · 史实层",
+      "title": "长安万声",
+      "location": "唐长安 · 西市水门",
+      "era": "公元618年—755年",
+      "tagline": "盛世不是一座宫殿，而是一张仍在运转的路网。",
+      "objective": "保护西市水门与译语档案，让驿路、商旅和知识流动在十次断链时潮后仍能接续。",
+      "story_summary": "小央把长安校验为一座由道路、坊市、驿站、寺院、商旅、工匠与译语人共同维持的城市。系统却只想保留‘盛唐’两个字，删除混杂、争执和普通劳动。康宁守护的不是宫城，而是让不同语言仍能互相抵达的账册与口信。",
+      "historical_note": "唐长安是跨区域交通与文化交流网络的重要节点。关卡借西市表达交流功能，但地图布局与人物经历均为综合演绎，不复原某一天的真实街区。",
+      "evidence_tags": ["史证", "考古", "文献", "开发试映"],
+      "environment_texture": "res://assets/scenarios/tang_changan/environment-v1.png",
+      "portrait": "res://assets/portraits/kang-ning-interpreter-v1.png",
+      "accent_color": "#d1a552",
+      "secondary_color": "#4f958d",
+      "road_tint": "#ead29f",
+      "road_width": 90.0,
+      "playtest_rule": {
+        "name": "西市流转",
+        "description": "开局额外获得 20 金。用于验证更早形成复合防线的资源节奏。",
+        "starting_resources": {"gold": 20}
+      },
+      "stage_names": {"Village": "西市开卷", "Town": "驿路联结", "City": "万声长安", "Territory": "河山转运", "Nation": "多域共振", "Planet": "记忆通衢"},
+      "building_roster": ["TangAntlerBarricade", "TangWardWatchtower", "TangTractionTrebuchet", "TangCrossbowTerrace"],
+      "core_name": "西市记路碑",
+      "core_role": "保存语言、路线与交易记忆的纪元锚",
+      "core_description": "玩家守护的是城市网络的可理解性：谁从哪里来、如何交换、哪些知识经过翻译继续流动。宫殿不是本卷唯一的中心。",
+      "core_texture": "res://assets/sprites/cores/tang-route-archive-v1.png",
+      "core_scale": 0.19,
+      "spawn_rift": {
+        "id": "rift_tang_broken_archive",
+        "name": "断简裂隙",
+        "role": "时潮入口 · 路网删改口",
+        "description": "被删去的路名、译语与往来记录在坊墙形的破口中互相挤压，裁定残影由此进入西市路网。",
+        "historical_context": "形制借用唐代城坊、灰瓦与朱木的视觉印象，但这种传送门从未存在于唐长安。",
+        "evidence_boundary": "门洞、悬浮告身牌和青色裂纹均为模拟层演绎；关卡不会把奇幻入口包装成史实。",
+        "story_link": "裂隙把多声城市压成单一标签，玩家守住的是重新展开路线与声音的可能。",
+        "texture": "res://assets/sprites/rifts/tang/spawn-rift-v1.png",
+        "scale": 0.17,
+        "offset": [0, -84],
+        "effect_color": "#49e4d2",
+        "inspection_radius": 124,
+        "matte_key": false
+      },
+      "path_waypoints": [
+        [0.9, 7.1], [2.7, 7.0], [5.3, 9.1], [8.2, 9.0], [10.9, 6.1],
+        [14.0, 5.8], [16.8, 8.7], [20.0, 8.6], [22.7, 5.8], [25.0, 6.4], [27.6, 7.4]
+      ],
+      "guide_character_id": "character_kang_ning",
+      "characters": [
+        {
+          "id": "character_kang_ning",
+          "name": "康宁",
+          "role": "西市译语人 · 路网见证人",
+          "portrait": "res://assets/portraits/kang-ning-interpreter-v1.png",
+          "summary": "在商旅、官署和驿路之间转译口信、契约与货名，让不同来处的人能把事情说清楚。",
+          "body": "康宁是依据唐代长安多元交流环境创作的档案合成人物。她不代表某一真实家族，而代表翻译、记账、带路和反复核对这些容易被‘盛世’叙述忽略的工作。她最害怕的不是城门关闭，而是所有异乡人的声音都被系统归并成一句空泛赞歌。",
+          "historical_context": "丝路并非一条由单个商人从头走到尾的直线，而是由城市、驿站、市场和多段转运共同组成的交流网络。",
+          "evidence_boundary": "档案合成人物；姓名、服饰组合、职业细节与对白为基于时代环境的游戏演绎。",
+          "story_link": "她帮助小央理解：历史保存的不应只有王朝结论，也要保存交流发生的方法。",
+          "quote": "一句话若只剩一种说法，路就已经断了一半。"
+        }
+      ],
+      "enemy_profiles": {
+        "Wolf": {"name": "断驿疾影", "role": "快速断链", "description": "由缺失驿路记录形成的高速裁定残影。", "story_link": "它攻击连接，不代表任何真实族群。"},
+        "Bear": {"name": "镇门重影", "role": "厚血断链", "description": "系统把‘封闭’指令压成的重型单位。", "story_link": "击破它意味着重新打开交流窗口。"},
+        "Raider": {"name": "失名旅影", "role": "常规断链", "description": "姓名、来处和目的都被删去的旅人记忆。", "story_link": "它是被损坏的档案，不是外来敌人。"},
+        "SwiftScout": {"name": "错投驿影", "role": "极速断链", "description": "被投递到错误年代和地点的驿路残片。", "story_link": "速度标记来自时间戳错位。"},
+        "ShieldBrute": {"name": "封路甲影", "role": "重甲断链", "description": "由城门封控和甲胄记录叠合的裁定单位。", "story_link": "其目标是让所有路线只剩一条。"},
+        "Shaman": {"name": "禁语令影", "role": "光环断链", "description": "让附近残影加速的高权限禁语指令。", "story_link": "优先击破可解除整段路网压力。"},
+        "Swarm": {"name": "散佚字潮", "role": "数量断链", "description": "无法辨读的契约、货名和口信碎片聚成的噪声。", "story_link": "数量多但单体脆弱。"},
+        "EliteWarrior": {"name": "闭坊裁定使", "role": "首领断链", "description": "试图把多声长安压缩成单一盛世标签的执行体。", "story_link": "击败它才能保存城市中的差异。"}
+      },
+      "sources": [
+        {"label": "UNESCO · 长安—天山廊道路网", "url": "https://whc.unesco.org/en/list/1442/"},
+        {"label": "中国丝绸博物馆 · 大唐西市博物馆资料", "url": "https://iidos.cn/AboutDigitalBo/info.aspx?itemid=201"}
+      ]
+    },
+    {
+      "id": "ming_longjiang",
+      "chapter_id": "prototype_ming_longjiang",
+      "period_id": "period_22_early_ming",
+      "order": 2,
+      "development_status": "开发试映 · 史实层",
+      "title": "宝船新都",
+      "location": "明初南京 · 龙江船厂",
+      "era": "公元1368年—1435年",
+      "tagline": "宏大航程的背面，是木料、工时和许多没有署名的手。",
+      "objective": "保护作塘尺度簿和船材调度记录，让大型工程的知识与承担者不被只剩下一艘传奇宝船。",
+      "story_summary": "系统希望用‘远航’概括整个明初海上工程，小央却在龙江船厂的记录里看见木工、艌工、铁工、军户和水道。沈桐知道一艘船不是命令变出来的：材料会裂，水位会变，工期也会压在人身上。保存荣耀时，也必须保存代价与劳动。",
+      "historical_note": "南京龙江船厂遗址出土船用构件、造船工具和设施构件，为研究明代造船提供实证。关卡把多个作塘与工场经验压缩成单幅可玩地图，不断言宝船具体尺度。",
+      "evidence_tags": ["史证", "考古", "造船文献", "开发试映"],
+      "environment_texture": "res://assets/scenarios/ming_longjiang/environment-v1.png",
+      "portrait": "res://assets/portraits/shen-tong-shipwright-v2.png",
+      "accent_color": "#c18a42",
+      "secondary_color": "#4f8490",
+      "road_tint": "#d2bd96",
+      "road_width": 96.0,
+      "playtest_rule": {
+        "name": "尺度合造",
+        "description": "所有新建工造获得 +30 耐久。用于验证工程协作型防线。",
+        "building_bonuses": {"health": 30}
+      },
+      "stage_names": {"Village": "船材入塘", "Town": "百工协作", "City": "舟楫成形", "Territory": "江海联运", "Nation": "远航校验", "Planet": "工名续存"},
+      "building_roster": ["MingTimberBarricade", "MingWharfWatchtower", "MingWinchStoneRig", "MingFireLanceBattery"],
+      "core_name": "作塘尺度簿",
+      "core_role": "保存造船工艺与劳动记录的纪元锚",
+      "core_description": "它记录木料来源、构件尺度、工序衔接和参与者。守护它不是证明某个传奇数字，而是保住能够被考古与文献继续校验的工程知识。",
+      "core_texture": "res://assets/sprites/cores/ming-measure-register-v1.png",
+      "core_scale": 0.20,
+      "spawn_rift": {
+        "id": "rift_ming_lost_measure",
+        "name": "失度裂隙",
+        "role": "时潮入口 · 工序断层",
+        "description": "船肋、绞盘与尺度构件被裁定系统错误拼成一道工序断层，失序的劳动记录从黑色门洞中反复返场。",
+        "historical_context": "视觉元素参考船厂材料与工具语汇；作为整体的裂隙装置属于科幻模拟层，不是龙江船厂遗物。",
+        "evidence_boundary": "木构门环、青色能量、悬浮石片和传送机制均为游戏演绎，具体工具形制仍以考古资料为准。",
+        "story_link": "它把造船工程切断成无名结果；关闭裂隙意味着把尺度、工序与承担者重新接回成果。",
+        "texture": "res://assets/sprites/rifts/ming/spawn-rift-v1.png",
+        "scale": 0.17,
+        "offset": [0, -76],
+        "effect_color": "#47dfcf",
+        "inspection_radius": 130,
+        "matte_key": true
+      },
+      "path_waypoints": [
+        [0.9, 5.2], [2.8, 5.0], [5.7, 7.4], [9.0, 7.8], [11.8, 5.4],
+        [15.0, 4.8], [18.1, 6.7], [21.1, 8.6], [24.0, 7.2], [27.6, 7.4]
+      ],
+      "guide_character_id": "character_shen_tong",
+      "characters": [
+        {
+          "id": "character_shen_tong",
+          "name": "沈桐",
+          "role": "船厂匠作 · 尺度记录者",
+          "portrait": "res://assets/portraits/shen-tong-shipwright-v2.png",
+          "summary": "用矩尺、墨线和工序簿协调船材与构件，让不同工种做出的部分最终能够合在一起。",
+          "body": "沈桐是依据明代造船工场劳动创作的档案合成人物。他不拥有一艘船，也不会出现在远航名录的首行；但没有反复测量、返工、排水、选材和交接，宏大的航海叙事便无从发生。他要求小央把裂掉的木料和误掉的工期也存进文明谱。",
+          "historical_context": "龙江船厂遗址与《龙江船厂志》等材料共同提供了研究明代造船组织、设施和工具的线索。",
+          "evidence_boundary": "档案合成人物；姓名、具体工序经历和对白为游戏演绎，不声称对应某位真实匠人。",
+          "story_link": "他迫使玩家追问：文明的高光是否掩盖了让高光成为可能的人。",
+          "quote": "图上只画一条线，木头却要许多人抬，错一寸就得从头来。"
+        }
+      ],
+      "enemy_profiles": {
+        "Wolf": {"name": "断缆疾影", "role": "快速损毁", "description": "由断裂工序和失落交接记录形成的高速残影。", "story_link": "它攻击协作链条。"},
+        "Bear": {"name": "覆舟重影", "role": "厚血损毁", "description": "事故、风浪与结构失败记忆叠合出的重型残影。", "story_link": "它不是具体一次海难的复原。"},
+        "Raider": {"name": "失籍工影", "role": "常规损毁", "description": "姓名未进入档册、只留下工数的劳动记忆。", "story_link": "玩家击散的是系统扭曲，而不是匠人本身。"},
+        "SwiftScout": {"name": "误期急影", "role": "极速损毁", "description": "被工期压力不断加速的错误时间戳。", "story_link": "它让路线上的薄弱点迅速暴露。"},
+        "ShieldBrute": {"name": "铁件沉影", "role": "重甲损毁", "description": "船用铁件与防护记录混合形成的高甲单位。", "story_link": "高甲标记提示改用重击。"},
+        "Shaman": {"name": "催造令影", "role": "光环损毁", "description": "让周围残影加速的高压工期指令。", "story_link": "击破它象征把人的承受重新写回工程记录。"},
+        "Swarm": {"name": "蛀册墨潮", "role": "数量损毁", "description": "受潮、虫蛀和散佚档案形成的细碎噪声。", "story_link": "单体弱，却能快速淹没防线。"},
+        "EliteWarrior": {"name": "无名功令", "role": "首领损毁", "description": "只保留宏大成果、删除劳动过程的裁定执行体。", "story_link": "击败它才能让匠作姓名继续存在。"}
+      },
+      "sources": [
+        {"label": "南京市政府 · 龙江船厂遗址考古与保护", "url": "https://www.nanjing.gov.cn/xxgkn/jytabljggk/2023njytabl/shirddbjy/202312/t20231205_4115535.html"},
+        {"label": "《龙江船厂志》相关遗址资料", "url": "https://www.cchfound.com/product/224.html"}
+      ]
+    }
+  ]
+}

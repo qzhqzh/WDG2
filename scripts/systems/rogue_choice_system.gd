@@ -92,6 +92,9 @@ func get_available_pool() -> Array:
 	var pool: Array = []
 	for choice in available_pool:
 		var choice_id: String = choice.get("id", "")
+		var has_scenario_roster: bool = not ScenarioSystem.get_current_scenario().get("building_roster", []).is_empty()
+		if choice.get("type", "") == "BUILDING_UNLOCK" and has_scenario_roster:
+			continue
 		if choice_id not in excluded_ids:
 			pool.append(choice)
 	return pool
@@ -179,8 +182,8 @@ func _upgrade_core(stat: String, value) -> void:
 	var core: Node2D = core_nodes[0]
 	match stat:
 		"max_health":
-			core.max_health += value
-			core.current_health += value
+			if core.has_method("increase_max_health"):
+				core.increase_max_health(value)
 
 
 func _upgrade_resource_generation(stat: String, value) -> void:

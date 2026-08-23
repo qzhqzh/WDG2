@@ -1,6 +1,10 @@
 ; Engine configuration file.
 ; It's best edited using the editor UI and not directly,
-; but it can also be edited manually.
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
@@ -8,11 +12,12 @@ config_version=5
 
 config/name="WDG2 - 多纪元文明防守肉鸽"
 run/main_scene="res://scenes/main/main.tscn"
-config/features=PackedStringArray("4.3", "GL Compatibility")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
 
 ConfigSystem="*res://scripts/systems/config_system.gd"
+ScenarioSystem="*res://scripts/systems/scenario_system.gd"
 GameFlow="*res://scripts/systems/game_flow.gd"
 GridMapSystem="*res://scripts/systems/grid_map_system.gd"
 ResourceSystem="*res://scripts/systems/resource_system.gd"
@@ -22,6 +27,8 @@ WaveSystem="*res://scripts/systems/wave_system.gd"
 CombatSystem="*res://scripts/systems/combat_system.gd"
 RogueChoiceSystem="*res://scripts/systems/rogue_choice_system.gd"
 CivilizationStageSystem="*res://scripts/systems/civilization_stage_system.gd"
+StoryArchiveSystem="*res://scripts/systems/story_archive_system.gd"
+AudioDirector="*res://scripts/systems/audio_director.gd"
 
 [display]
 
@@ -30,6 +37,10 @@ window/size/viewport_height=1080
 window/size/mode=2
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot-mcp/plugin.cfg")
 
 [rendering]
 

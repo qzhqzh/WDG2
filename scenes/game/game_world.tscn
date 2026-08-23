@@ -1,13 +1,46 @@
-[gd_scene load_steps=6 format=3 uid="uid://c2game01"]
+[gd_scene load_steps=9 format=3 uid="uid://c2game01"]
 
 [ext_resource type="Script" path="res://scripts/game_world.gd" id="1_gworld"]
 [ext_resource type="Script" path="res://scripts/entities/civilization_core.gd" id="2_core"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="3_hud"]
 [ext_resource type="Script" path="res://scripts/ui/rogue_choice_panel.gd" id="4_rogue"]
 [ext_resource type="Script" path="res://scripts/ui/build_menu.gd" id="5_build"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/civilization-core-v1.png" id="6_core_texture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/scholar-rocks-red-maple-v1.png" id="7_decor"]
+[ext_resource type="Script" path="res://scripts/ui/entity_dossier_panel.gd" id="8_dossier"]
 
 [node name="GameWorld" type="Node2D" groups=["game_world"]]
 script = ExtResource("1_gworld")
+
+[node name="EnvironmentDecor" type="Node2D" parent="."]
+
+[node name="Decor1" type="Sprite2D" parent="EnvironmentDecor"]
+position = Vector2(240, 235)
+texture = ExtResource("7_decor")
+scale = Vector2(0.13, 0.13)
+
+[node name="Decor2" type="Sprite2D" parent="EnvironmentDecor"]
+position = Vector2(930, 205)
+texture = ExtResource("7_decor")
+scale = Vector2(-0.105, 0.105)
+modulate = Color(0.82, 0.86, 0.78, 0.9)
+
+[node name="Decor3" type="Sprite2D" parent="EnvironmentDecor"]
+position = Vector2(1290, 760)
+texture = ExtResource("7_decor")
+scale = Vector2(0.145, 0.145)
+
+[node name="Decor4" type="Sprite2D" parent="EnvironmentDecor"]
+position = Vector2(315, 850)
+texture = ExtResource("7_decor")
+scale = Vector2(-0.12, 0.12)
+modulate = Color(0.9, 0.82, 0.68, 0.82)
+
+[node name="Decor5" type="Sprite2D" parent="EnvironmentDecor"]
+position = Vector2(1025, 910)
+texture = ExtResource("7_decor")
+scale = Vector2(0.095, 0.095)
+modulate = Color(0.72, 0.78, 0.68, 0.78)
 
 [node name="BuildingContainer" type="Node2D" parent="."]
 
@@ -15,6 +48,11 @@ script = ExtResource("1_gworld")
 
 [node name="CivilizationCore" type="Node2D" parent="."]
 script = ExtResource("2_core")
+
+[node name="Sprite" type="Sprite2D" parent="CivilizationCore"]
+position = Vector2(0, -38)
+texture = ExtResource("6_core_texture")
+scale = Vector2(0.18, 0.18)
 
 [node name="UILayer" type="CanvasLayer" parent="."]
 layer = 10
@@ -26,7 +64,15 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("3_hud")
+
+[node name="TopBarBackground" type="Panel" parent="UILayer/HUD"]
+layout_mode = 0
+offset_right = 1010.0
+offset_bottom = 142.0
+mouse_filter = 2
+show_behind_parent = true
 
 [node name="WaveLabel" type="Label" parent="UILayer/HUD"]
 layout_mode = 0
@@ -42,6 +88,7 @@ offset_left = 300.0
 offset_top = 10.0
 offset_right = 900.0
 offset_bottom = 40.0
+theme_override_constants/separation = 24
 
 [node name="GoldLabel" type="Label" parent="UILayer/HUD/ResourcesContainer"]
 text = "Gold: 100"
@@ -70,7 +117,8 @@ offset_left = 260.0
 offset_top = 50.0
 offset_right = 400.0
 offset_bottom = 70.0
-text = "500 / 500"
+text = "纪元锚  500 / 500"
+tooltip_text = "纪元锚完整度"
 
 [node name="StageLabel" type="Label" parent="UILayer/HUD"]
 layout_mode = 0
@@ -88,6 +136,50 @@ offset_right = 200.0
 offset_bottom = 130.0
 text = "Build Phase"
 
+[node name="SpeedButton" type="Button" parent="UILayer/HUD"]
+layout_mode = 0
+offset_left = 815.0
+offset_top = 80.0
+offset_right = 975.0
+offset_bottom = 126.0
+mouse_filter = 0
+text = "时流  ×1"
+
+[node name="ScenePanel" type="Panel" parent="UILayer/HUD"]
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 16.0
+offset_right = 1900.0
+offset_bottom = 126.0
+mouse_filter = 2
+
+[node name="SceneTitleLabel" type="Label" parent="UILayer/HUD"]
+layout_mode = 0
+offset_left = 1054.0
+offset_top = 28.0
+offset_right = 1568.0
+offset_bottom = 67.0
+theme_override_font_sizes/font_size = 25
+text = "龙骨异梦"
+
+[node name="SceneMetaLabel" type="Label" parent="UILayer/HUD"]
+layout_mode = 0
+offset_left = 1056.0
+offset_top = 72.0
+offset_right = 1570.0
+offset_bottom = 105.0
+theme_override_font_sizes/font_size = 15
+text = "蕨原 · 错误史层"
+
+[node name="DossierButton" type="Button" parent="UILayer/HUD"]
+layout_mode = 0
+offset_left = 1625.0
+offset_top = 40.0
+offset_right = 1876.0
+offset_bottom = 98.0
+mouse_filter = 0
+text = "卷内档案  ▣"
+
 [node name="RogueChoicePanel" type="Control" parent="UILayer"]
 visible = false
 layout_mode = 3
@@ -98,89 +190,227 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("4_rogue")
 
+[node name="Dim" type="ColorRect" parent="UILayer/RogueChoicePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.035, 0.04, 0.035, 0.72)
+
 [node name="PanelContainer" type="PanelContainer" parent="UILayer/RogueChoicePanel"]
 layout_mode = 0
-offset_left = 260.0
-offset_top = 200.0
-offset_right = 1660.0
-offset_bottom = 800.0
+offset_left = 250.0
+offset_top = 230.0
+offset_right = 1670.0
+offset_bottom = 730.0
 
 [node name="VBoxContainer" type="VBoxContainer" parent="UILayer/RogueChoicePanel/PanelContainer"]
 layout_mode = 2
+theme_override_constants/separation = 12
 
 [node name="TitleLabel" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer"]
 layout_mode = 2
 text = "Choose Your Reward"
 horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.94, 0.72, 0.3, 1)
+theme_override_font_sizes/font_size = 34
+
+[node name="SubtitleLabel" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.64, 0.55, 1)
+theme_override_font_sizes/font_size = 16
+text = "从残存的纪元回响中，铭刻一项遗泽"
+horizontal_alignment = 1
 
 [node name="ChoicesContainer" type="HBoxContainer" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/separation = 22
 
-[node name="Choice1" type="VBoxContainer" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer"]
+[node name="Choice1" type="Button" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer"]
+custom_minimum_size = Vector2(0, 310)
 layout_mode = 2
 size_flags_horizontal = 3
+focus_mode = 1
+text = ""
 
-[node name="Button" type="Button" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice1"]
-layout_mode = 2
-text = "Choice 1"
+[node name="Content" type="MarginContainer" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 20
 
-[node name="TypeLabel" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice1"]
+[node name="VBox" type="VBoxContainer" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice1/Content"]
 layout_mode = 2
-text = "[TYPE]"
+theme_override_constants/separation = 12
+
+[node name="TypeLabel" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice1/Content/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "◆ 资源"
 horizontal_alignment = 1
 
-[node name="Description" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice1"]
+[node name="Title" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice1/Content/VBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.85, 0.65, 1)
+theme_override_font_sizes/font_size = 27
+text = "抉择标题"
+horizontal_alignment = 1
+
+[node name="Divider" type="HSeparator" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice1/Content/VBox"]
+layout_mode = 2
+
+[node name="Description" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice1/Content/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.78, 0.76, 0.67, 1)
+theme_override_font_sizes/font_size = 19
 text = "Description"
 autowrap_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Choice2" type="VBoxContainer" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer"]
+[node name="Footer" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice1/Content/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.53, 0.51, 0.43, 1)
+theme_override_font_sizes/font_size = 14
+text = "点击铭刻 · 立即生效"
+horizontal_alignment = 1
+
+[node name="Choice2" type="Button" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer"]
+custom_minimum_size = Vector2(0, 310)
 layout_mode = 2
 size_flags_horizontal = 3
+focus_mode = 1
+text = ""
 
-[node name="Button" type="Button" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice2"]
-layout_mode = 2
-text = "Choice 2"
+[node name="Content" type="MarginContainer" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 20
 
-[node name="TypeLabel" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice2"]
+[node name="VBox" type="VBoxContainer" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice2/Content"]
 layout_mode = 2
-text = "[TYPE]"
+theme_override_constants/separation = 12
+
+[node name="TypeLabel" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice2/Content/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "◆ 资源"
 horizontal_alignment = 1
 
-[node name="Description" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice2"]
+[node name="Title" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice2/Content/VBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.85, 0.65, 1)
+theme_override_font_sizes/font_size = 27
+text = "抉择标题"
+horizontal_alignment = 1
+
+[node name="Divider" type="HSeparator" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice2/Content/VBox"]
+layout_mode = 2
+
+[node name="Description" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice2/Content/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.78, 0.76, 0.67, 1)
+theme_override_font_sizes/font_size = 19
 text = "Description"
 autowrap_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Choice3" type="VBoxContainer" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer"]
+[node name="Footer" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice2/Content/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.53, 0.51, 0.43, 1)
+theme_override_font_sizes/font_size = 14
+text = "点击铭刻 · 立即生效"
+horizontal_alignment = 1
+
+[node name="Choice3" type="Button" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer"]
+custom_minimum_size = Vector2(0, 310)
 layout_mode = 2
 size_flags_horizontal = 3
+focus_mode = 1
+text = ""
 
-[node name="Button" type="Button" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice3"]
-layout_mode = 2
-text = "Choice 3"
+[node name="Content" type="MarginContainer" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 20
 
-[node name="TypeLabel" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice3"]
+[node name="VBox" type="VBoxContainer" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice3/Content"]
 layout_mode = 2
-text = "[TYPE]"
+theme_override_constants/separation = 12
+
+[node name="TypeLabel" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice3/Content/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "◆ 资源"
 horizontal_alignment = 1
 
-[node name="Description" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice3"]
+[node name="Title" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice3/Content/VBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.85, 0.65, 1)
+theme_override_font_sizes/font_size = 27
+text = "抉择标题"
+horizontal_alignment = 1
+
+[node name="Divider" type="HSeparator" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice3/Content/VBox"]
+layout_mode = 2
+
+[node name="Description" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice3/Content/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.78, 0.76, 0.67, 1)
+theme_override_font_sizes/font_size = 19
 text = "Description"
 autowrap_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Footer" type="Label" parent="UILayer/RogueChoicePanel/PanelContainer/VBoxContainer/ChoicesContainer/Choice3/Content/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.53, 0.51, 0.43, 1)
+theme_override_font_sizes/font_size = 14
+text = "点击铭刻 · 立即生效"
+horizontal_alignment = 1
 
 [node name="BuildMenu" type="Control" parent="UILayer"]
 layout_mode = 3
-anchors_preset = 3
-anchor_left = 1.0
+anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -300.0
-offset_top = -400.0
-grow_horizontal = 0
+offset_left = 16.0
+offset_top = -224.0
+offset_right = -16.0
+offset_bottom = -14.0
+grow_horizontal = 2
 grow_vertical = 0
 script = ExtResource("5_build")
 
@@ -191,16 +421,135 @@ anchor_bottom = 1.0
 
 [node name="VBoxContainer" type="VBoxContainer" parent="UILayer/BuildMenu/PanelContainer"]
 layout_mode = 2
+theme_override_constants/separation = 10
 
-[node name="TitleLabel" type="Label" parent="UILayer/BuildMenu/PanelContainer/VBoxContainer"]
+[node name="Header" type="HBoxContainer" parent="UILayer/BuildMenu/PanelContainer/VBoxContainer"]
 layout_mode = 2
-text = "Buildings"
-horizontal_alignment = 1
+custom_minimum_size = Vector2(0, 56)
+theme_override_constants/separation = 14
 
-[node name="BuildingList" type="VBoxContainer" parent="UILayer/BuildMenu/PanelContainer/VBoxContainer"]
+[node name="TitleLabel" type="Label" parent="UILayer/BuildMenu/PanelContainer/VBoxContainer/Header"]
+layout_mode = 2
+text = "文明工造 · 工造谱"
+theme_override_font_sizes/font_size = 22
+
+[node name="ThreatLabel" type="Label" parent="UILayer/BuildMenu/PanelContainer/VBoxContainer/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.68, 0.7, 0.62, 1)
+theme_override_font_sizes/font_size = 16
+text = "下一潮 · 敌情推演中"
+vertical_alignment = 1
+
+[node name="ToggleButton" type="Button" parent="UILayer/BuildMenu/PanelContainer/VBoxContainer/Header"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "收卷  ▼"
+
+[node name="StartWaveButton" type="Button" parent="UILayer/BuildMenu/PanelContainer/VBoxContainer/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(240, 0)
+text = "开始下一波"
+
+[node name="BuildScroll" type="ScrollContainer" parent="UILayer/BuildMenu/PanelContainer/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
+vertical_scroll_mode = 0
 
-[node name="StartWaveButton" type="Button" parent="UILayer/BuildMenu/PanelContainer/VBoxContainer"]
+[node name="BuildingList" type="HBoxContainer" parent="UILayer/BuildMenu/PanelContainer/VBoxContainer/BuildScroll"]
 layout_mode = 2
-text = "Start Wave"
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="TutorialLabel" type="Label" parent="UILayer"]
+offset_left = 500.0
+offset_top = 148.0
+offset_right = 1420.0
+offset_bottom = 212.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.86, 0.72, 1)
+theme_override_colors/font_shadow_color = Color(0.03, 0.025, 0.02, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 17
+text = "卷首提示｜先建立防线，再迎击时潮\n左键选择工造并放置；点击场上单位或“卷内档案”可查阅实时数据与史实边界"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PlacementLabel" type="Label" parent="UILayer"]
+visible = false
+offset_left = 520.0
+offset_top = 834.0
+offset_right = 1400.0
+offset_bottom = 876.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.89, 0.68, 1)
+theme_override_colors/font_shadow_color = Color(0.08, 0.07, 0.06, 0.9)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 24
+text = "放置建筑"
+horizontal_alignment = 1
+
+[node name="ResultOverlay" type="Control" parent="UILayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="UILayer/ResultOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.035, 0.04, 0.035, 0.8)
+
+[node name="CenterContainer" type="CenterContainer" parent="UILayer/ResultOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="UILayer/ResultOverlay/CenterContainer"]
+custom_minimum_size = Vector2(640, 330)
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UILayer/ResultOverlay/CenterContainer/PanelContainer"]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="Title" type="Label" parent="UILayer/ResultOverlay/CenterContainer/PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89, 0.66, 0.23, 1)
+theme_override_font_sizes/font_size = 42
+text = "文明延续"
+horizontal_alignment = 1
+
+[node name="Summary" type="Label" parent="UILayer/ResultOverlay/CenterContainer/PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "结果"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="RestartButton" type="Button" parent="UILayer/ResultOverlay/CenterContainer/PanelContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+text = "重新开始"
+
+[node name="EntityDossierPanel" type="Control" parent="UILayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("8_dossier")

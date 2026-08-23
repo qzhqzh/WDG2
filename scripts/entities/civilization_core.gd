@@ -18,6 +18,17 @@ var regen_timer: float = 0.0
 func _ready() -> void:
 	current_health = max_health
 	add_to_group("civilization_core")
+	queue_redraw()
+
+
+func _draw() -> void:
+	# A two-cell-wide contact shadow and bronze plinth ring make the objective's
+	# footprint legible instead of reading as a small floating sprite.
+	draw_set_transform(Vector2(0, 34), 0.0, Vector2(1.0, 0.42))
+	draw_circle(Vector2.ZERO, 92.0, Color(0.03, 0.025, 0.018, 0.46))
+	draw_circle(Vector2.ZERO, 78.0, Color(0.28, 0.20, 0.08, 0.26))
+	draw_arc(Vector2.ZERO, 78.0, 0.0, TAU, 48, Color(0.88, 0.59, 0.18, 0.52), 2.0, true)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _process(delta: float) -> void:

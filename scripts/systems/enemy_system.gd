@@ -142,6 +142,8 @@ func _create_enemy_node(enemy_id: String, config: Dictionary) -> Node2D:
 	enemy.damage = config.get("damage", 10)
 	enemy.armor = config.get("armor", 0)
 	enemy.reward_gold = config.get("reward", {}).get("gold", 10)
+	enemy.special = config.get("special", {}).duplicate(true)
+	enemy.traits.assign(config.get("traits", []))
 	enemy.path_points = path_points.duplicate()
 	enemy.current_path_index = 0
 	enemy.name = enemy_id + "_" + str(active_enemies.size())

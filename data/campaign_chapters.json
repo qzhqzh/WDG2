@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "chapters": [
+    {
+      "id": "chapter_00_dragonbone_anomaly",
+      "period_id": "anomaly_dragonbone_dream",
+      "title": "龙骨异梦",
+      "type": "anomaly",
+      "status": "playable_prototype",
+      "default_unlocked": true,
+      "playable": true,
+      "core_question": "识破错误历史后，是否应该删除其中已经形成连续记忆的意识？",
+      "completion_unlocks": ["period_01_paleolithic"],
+      "missions": [
+        {
+          "id": "dragonbone_ten_tides",
+          "title": "异梦十潮",
+          "objective": "守住纪元锚并识别第一处时间线异常",
+          "implementation": "current_prototype"
+        }
+      ]
+    },
+    {
+      "id": "chapter_01_paleolithic_migration",
+      "period_id": "period_01_paleolithic",
+      "title": "逐火之路",
+      "type": "verified_history",
+      "status": "preproduction",
+      "default_unlocked": false,
+      "playable": false,
+      "core_question": "没有城墙、王朝和文字的人群，怎样把经验传给后来者？",
+      "historical_scope": "中国旧石器时代的多个考古时间窗口；不同任务中的人群不是同一族群的连续世系。",
+      "completion_unlocks": ["period_02_neolithic"],
+      "mechanics": [
+        {
+          "id": "mobile_camp",
+          "name": "迁徙营地",
+          "summary": "整备阶段可在多个安全锚点之间移动核心，改变敌人路线、采集范围和撤离距离。"
+        },
+        {
+          "id": "hearth_meter",
+          "name": "火种",
+          "summary": "木料维持火塘；火光驱离部分食肉动物、提高恢复效率，也会暴露营地位置。"
+        },
+        {
+          "id": "stone_material",
+          "name": "石料与工艺",
+          "summary": "不同石料和打制方法改变工具耐久、射程和可携带数量。"
+        },
+        {
+          "id": "track_reading",
+          "name": "读迹",
+          "summary": "通过足迹、粪便、折枝和风向提前判断动物与天气威胁。"
+        }
+      ],
+      "missions": [
+        {
+          "id": "terrace_stone",
+          "order": 1,
+          "title": "河阶取石",
+          "evidence_anchor": "打制石器与河流阶地遗址",
+          "objective": "在河水上涨前采集适合打制的石料，并守护临时营地",
+          "new_mechanic": "石料与工艺",
+          "victory_condition": "完成三批工具并携带全部成员撤离",
+          "historical_note": "不绑定单一考古遗址，不声称不同早期人群共享统一文化名称。"
+        },
+        {
+          "id": "cave_hearth",
+          "order": 2,
+          "title": "洞口守火",
+          "evidence_anchor": "周口店遗址的石器、灰烬、烧骨和用火遗迹",
+          "objective": "在寒冷、落石和食肉动物威胁下维持火塘",
+          "new_mechanic": "火种",
+          "victory_condition": "火种不熄并完成食物处理与夜间警戒",
+          "historical_note": "北京人用火有丰富遗迹支持；更早遗址中的灰烬是否属于人为用火仍需标记为疑案。"
+        },
+        {
+          "id": "cold_route",
+          "order": 3,
+          "title": "冰缘迁徙",
+          "evidence_anchor": "旧石器晚期环境变化与人群迁徙扩散研究",
+          "objective": "在天气窗口关闭前让营地沿三个锚点转移",
+          "new_mechanic": "迁徙营地与读迹",
+          "victory_condition": "人员、火种和关键工具全部抵达新营地",
+          "historical_note": "路线采用综合场景，不把尚无充分证据的具体迁徙方向写成定论。"
+        },
+        {
+          "id": "microblade_legacy",
+          "order": 4,
+          "title": "细石之路",
+          "evidence_anchor": "旧石器晚期细石器及复合工具技术",
+          "objective": "在极端寒潮到来前完成细石叶工具并把制作经验交给下一营地",
+          "new_mechanic": "技术传承",
+          "victory_condition": "不要求守住旧营地；保存工具模板、制作者和儿童学习者即为胜利",
+          "historical_note": "细石器技术与迁徙、环境适应关系密切，但不同地区的来源与传播过程需要分别说明。"
+        }
+      ],
+      "archive_characters": [
+        {
+          "id": "paleo_flint_knapper",
+          "archive_name": "砾",
+          "role": "打制石器者",
+          "note": "档案代号，不是历史人物真实姓名；对话在UI中标注为意义转译。"
+        },
+        {
+          "id": "paleo_track_reader",
+          "archive_name": "迹",
+          "role": "路线观察者",
+          "note": "以环境判断和群体协作为能力，不塑造成孤立的天才发明者。"
+        },
+        {
+          "id": "paleo_hearth_keeper",
+          "archive_name": "烬",
+          "role": "火塘照料者",
+          "note": "负责燃料、食物处理、儿童与伤员，不把守火简化成男性狩猎英雄的附属工作。"
+        }
+      ],
+      "buildings": [
+        {
+          "id": "portable_hearth",
+          "name": "可携火塘",
+          "role": "恢复与驱兽",
+          "historical_boundary": "表现管理和转移火种，不断言所有时期已经能够随时人工取火。"
+        },
+        {
+          "id": "stone_screen",
+          "name": "叠石风障",
+          "role": "临时防线",
+          "historical_boundary": "低矮临时设施，不设计成规则石砌城墙。"
+        },
+        {
+          "id": "track_post",
+          "name": "读迹点",
+          "role": "预警与路线预测",
+          "historical_boundary": "以观察位置和标记物表现，不虚构永久瞭望塔。"
+        },
+        {
+          "id": "spear_line",
+          "name": "投矛位",
+          "role": "定向远程攻击",
+          "historical_boundary": "具体工具形态按任务年代和考古证据调整。"
+        }
+      ]
+    }
+  ]
+}

@@ -8,6 +8,8 @@ var _buildings_config: Dictionary = {}
 var _enemies_config: Dictionary = {}
 var _waves_config: Dictionary = {}
 var _roguelike_config: Dictionary = {}
+var _campaign_chapters_config: Dictionary = {}
+var _scenarios_config: Dictionary = {}
 
 
 func _ready() -> void:
@@ -19,6 +21,8 @@ func _preload_configs() -> void:
 	_enemies_config = load_config("res://data/enemies.json")
 	_waves_config = load_config("res://data/waves.json")
 	_roguelike_config = load_config("res://data/roguelike_choices.json")
+	_campaign_chapters_config = load_config("res://data/campaign_chapters.json")
+	_scenarios_config = load_config("res://data/scenarios.json")
 
 
 func load_config(path: String) -> Dictionary:
@@ -87,6 +91,32 @@ func get_choices_by_category(category: String) -> Array:
 		if choice.get("category", "") == category:
 			filtered.append(choice)
 	return filtered
+
+
+func get_campaign_chapters() -> Array:
+	return _campaign_chapters_config.get("chapters", [])
+
+
+func get_campaign_chapter(chapter_id: String) -> Dictionary:
+	for chapter in get_campaign_chapters():
+		if chapter.get("id", "") == chapter_id:
+			return chapter
+	return {}
+
+
+func get_scenarios_config() -> Dictionary:
+	return _scenarios_config
+
+
+func get_scenarios() -> Array:
+	return _scenarios_config.get("scenarios", [])
+
+
+func get_scenario(scenario_id: String) -> Dictionary:
+	for scenario in get_scenarios():
+		if scenario.get("id", "") == scenario_id:
+			return scenario
+	return {}
 
 
 func reload_configs() -> void:
